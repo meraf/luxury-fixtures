@@ -1,12 +1,14 @@
-.f-display{font-family:var(--font-display),"Bodoni 72",Didot,Georgia,serif}
+.f-display{font-family:var(--font-display),Georgia,serif}
 .f-body{font-family:var(--font-body),"Helvetica Neue",Arial,sans-serif}
-@keyframes lf-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes lf-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes lf-fade{from{opacity:0}to{opacity:1}}
-.lf-rise{animation:lf-rise 1.1s cubic-bezier(.2,.7,.2,1) both}
-.lf-fade{animation:lf-fade .5s ease both}
-.lf-focus:focus-visible{outline:2px solid #c9a46a;outline-offset:6px}
-.lf-dimmer{-webkit-appearance:none;appearance:none;width:11rem;height:2px;background:rgba(255,255,255,.3);cursor:pointer}
-.lf-dimmer::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#c9a46a;border:0;box-shadow:0 0 18px rgba(201,164,106,.85)}
-.lf-dimmer::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#c9a46a;border:0;box-shadow:0 0 18px rgba(201,164,106,.85)}
-.lf-dimmer:focus-visible{outline:2px solid #c9a46a;outline-offset:8px}
-@media (prefers-reduced-motion:reduce){.lf-rise,.lf-fade{animation:none}}
+@keyframes lf-sway{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
+.lf-rise{animation:lf-rise 1.2s cubic-bezier(.2,.7,.2,1) both}
+.lf-fade{animation:lf-fade .6s ease both}
+.lf-sway{transform-origin:50% 0;animation:lf-sway 9s ease-in-out infinite}
+.lf-focus:focus-visible{outline:2px solid #ffd98a;outline-offset:6px}
+.lf-dimmer{-webkit-appearance:none;appearance:none;width:12rem;height:2px;background:rgba(255,255,255,.28);cursor:pointer}
+.lf-dimmer::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#ffd98a;border:0;box-shadow:0 0 22px rgba(255,217,138,.9)}
+.lf-dimmer::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ffd98a;border:0;box-shadow:0 0 22px rgba(255,217,138,.9)}
+.lf-dimmer:focus-visible{outline:2px solid #ffd98a;outline-offset:8px}
+@media (prefers-reduced-motion:reduce){.lf-rise,.lf-fade,.lf-sway{animation:none}}
