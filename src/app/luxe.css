@@ -1,14 +1,29 @@
-.f-display{font-family:var(--font-display),Georgia,serif}
+.f-display{font-family:var(--font-display),"Cormorant Garamond",Georgia,serif}
 .f-body{font-family:var(--font-body),"Helvetica Neue",Arial,sans-serif}
-@keyframes lf-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes lf-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes lf-fade{from{opacity:0}to{opacity:1}}
-@keyframes lf-sway{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
-.lf-rise{animation:lf-rise 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes lf-sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
+.lf-rise{animation:lf-rise 1.3s cubic-bezier(.2,.7,.2,1) both}
 .lf-fade{animation:lf-fade .6s ease both}
-.lf-sway{transform-origin:50% 0;animation:lf-sway 9s ease-in-out infinite}
-.lf-focus:focus-visible{outline:2px solid #ffd98a;outline-offset:6px}
-.lf-dimmer{-webkit-appearance:none;appearance:none;width:12rem;height:2px;background:rgba(255,255,255,.28);cursor:pointer}
-.lf-dimmer::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#ffd98a;border:0;box-shadow:0 0 22px rgba(255,217,138,.9)}
-.lf-dimmer::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ffd98a;border:0;box-shadow:0 0 22px rgba(255,217,138,.9)}
-.lf-dimmer:focus-visible{outline:2px solid #ffd98a;outline-offset:8px}
+.lf-sway{transform-origin:50% 0;animation:lf-sway 10s ease-in-out infinite}
+.lf-focus:focus-visible{outline:2px solid #c9a66b;outline-offset:5px}
+.gold-text{background:linear-gradient(95deg,#b8934f,#f0dcaa 45%,#c9a66b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-block;padding:1.05rem 2.4rem;font-size:.68rem;font-weight:500;letter-spacing:.24em;text-transform:uppercase;transition:all .35s ease;cursor:pointer}
+.btn-gold{background:linear-gradient(180deg,#efdcaa,#c9a66b);color:#1d1613}
+.btn-gold:hover{filter:brightness(1.1)}
+.btn-line{border:1px solid #c9a66b;color:#ecd9a8}
+.btn-line:hover{background:#c9a66b;color:#1d1613}
+.btn-ink{border:1px solid #2a211c;color:#2a211c}
+.btn-ink:hover{background:#2a211c;color:#faf7f2}
+.chip{border:1px solid rgba(42,33,28,.28);padding:.65rem 1.3rem;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;transition:all .3s ease;cursor:pointer}
+.chip:hover{border-color:#2a211c}
+.chip[aria-selected=true],.chip[aria-pressed=true]{background:#2a211c;color:#faf7f2;border-color:#2a211c}
+.chip-dark{border-color:rgba(236,217,168,.35);color:#ecd9a8}
+.chip-dark:hover{border-color:#ecd9a8}
+.chip-dark[aria-pressed=true]{background:#c9a66b;color:#1d1613;border-color:#c9a66b}
+.lf-dimmer{-webkit-appearance:none;appearance:none;width:100%;min-width:9rem;height:2px;background:linear-gradient(90deg,rgba(236,217,168,.2),#ecd9a8);cursor:pointer}
+.lf-dimmer::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff6dc,#e6cd96);border:0;box-shadow:0 0 28px 6px rgba(255,214,150,.75)}
+.lf-dimmer::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff6dc,#e6cd96);border:0;box-shadow:0 0 28px 6px rgba(255,214,150,.75)}
+.lf-dimmer:focus-visible{outline:2px solid #ecd9a8;outline-offset:10px}
+.lf-line{background:linear-gradient(90deg,transparent,#c9a66b,transparent);height:1px}
 @media (prefers-reduced-motion:reduce){.lf-rise,.lf-fade,.lf-sway{animation:none}}
