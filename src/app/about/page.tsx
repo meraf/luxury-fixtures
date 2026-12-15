@@ -27,7 +27,7 @@ export default function About() {
   const [m, setM] = useState(0);
   return (
     <div>
-      <section className="relative isolate overflow-hidden bg-[#1d1613] px-6 pb-28 pt-44 text-[#f6efe3] sm:px-12 lg:pb-40">
+      <section className="relative isolate overflow-hidden bg-[#0a0a0a] px-6 pb-28 pt-44 text-[#f6efe3] sm:px-12 lg:pb-40">
         <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(55% 80% at 75% 0%, rgba(255,214,150,.3), transparent 70%)" }} />
         <div className="mx-auto max-w-[90rem]">
           <h1 className="f-display lf-rise max-w-5xl text-6xl font-light leading-[1.02] sm:text-8xl">A home is finished <span className="gold-text italic">in the details.</span></h1>
@@ -40,31 +40,31 @@ export default function About() {
           {values.map((v) => (
             <div key={v.t} className="border-t border-[#c9a66b] pt-7">
               <h2 className="f-display text-4xl font-light">{v.t}</h2>
-              <p className="mt-4 max-w-xs text-[15px] font-light leading-7 text-[#2a211c]/70">{v.d}</p>
+              <p className="mt-4 max-w-xs text-[15px] font-light leading-7 text-[#141414]/70">{v.d}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="bg-[#ece4d8] px-6 py-24 sm:px-12 lg:py-36">
+      <section className="bg-[#efeeea] px-6 py-24 sm:px-12 lg:py-36">
         <div className="mx-auto max-w-[90rem]">
           <h2 className="f-display text-5xl font-light sm:text-7xl">Materials we <span className="italic text-[#8a6a35]">love</span></h2>
           <div className="mt-14 grid gap-10 lg:grid-cols-12">
             <div className="flex gap-3 lg:col-span-4 lg:flex-col" role="tablist" aria-label="Materials">
               {materials.map((x, i) => (<button key={x.n} role="tab" aria-selected={m === i} onClick={() => setM(i)} className="chip lf-focus flex-1 text-left">{x.n}</button>))}
             </div>
-            <div key={m} className="lf-fade grid overflow-hidden bg-[#faf7f2] md:grid-cols-2 lg:col-span-8">
+            <div key={m} className="lf-fade grid overflow-hidden bg-[#fafaf8] md:grid-cols-2 lg:col-span-8">
               <div className="min-h-[16rem] transition-all" style={{ background: materials[m].c }} />
               <div className="p-10 sm:p-12">
                 <h3 className="f-display text-5xl font-light">{materials[m].n}</h3>
-                <p className="mt-5 text-base font-light leading-8 text-[#2a211c]/70">{materials[m].d}</p>
+                <p className="mt-5 text-base font-light leading-8 text-[#141414]/70">{materials[m].d}</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="bg-[#1d1613] px-6 py-24 text-[#f6efe3] sm:px-12 lg:py-36">
+      <section className="bg-[#0a0a0a] px-6 py-24 text-[#f6efe3] sm:px-12 lg:py-36">
         <div className="mx-auto max-w-[90rem]">
           <h2 className="f-display text-5xl font-light sm:text-7xl">How a project <span className="gold-text italic">unfolds</span></h2>
           <div className="mt-14 grid gap-10 lg:grid-cols-12">
@@ -91,10 +91,10 @@ export default function About() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-b from-[#efdcaa] to-[#c9a66b] px-6 py-24 text-center text-[#1d1613] sm:px-12">
+      <section className="bg-gradient-to-b from-[#efdcaa] to-[#c9a66b] px-6 py-24 text-center text-[#0a0a0a] sm:px-12">
         <h2 className="f-display mx-auto max-w-3xl text-5xl font-light leading-[1.05] sm:text-7xl">Ready to see it <span className="italic">lit?</span></h2>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <Link href="/catalog" className="btn lf-focus bg-[#1d1613] text-[#ecd9a8] hover:bg-black">Browse the catalog</Link>
+          <Link href="/catalog" className="btn lf-focus bg-[#0a0a0a] text-[#ecd9a8] hover:bg-black">Browse the catalog</Link>
           <Link href="/contact" className="btn btn-ink lf-focus">Talk to us</Link>
         </div>
       </section>

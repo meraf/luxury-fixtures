@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className="f-body bg-[#faf7f2] text-[#2a211c] antialiased min-h-screen flex flex-col justify-between">
+      <body className="f-body bg-[#fafaf8] text-[#141414] antialiased min-h-screen flex flex-col justify-between">
         <ConditionalLayout>{children}</ConditionalLayout>
       </body>
     </html>

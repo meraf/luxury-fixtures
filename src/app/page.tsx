@@ -49,7 +49,7 @@ function Chandelier({ d }: { d: number }) {
               const x = 300 + t.rx * Math.cos(a), y = t.y + t.ry * Math.sin(a);
               return (
                 <g key={i}>
-                  <circle cx={x} cy={y - 8} r={12 + 30 * d} fill="url(#lfg)" opacity={d} />
+                  <circle cx={x} cy={y - 8} r={10 + 18 * d} fill="url(#lfg)" opacity={0.85 * d} />
                   <path d={`M${x} ${y - 24}q6 9 0 16q-6-7 0-16z`} fill="#ffeab8" opacity={0.18 + 0.82 * d} />
                   <rect x={x - 2.2} y={y - 8} width="4.4" height="9" fill="#c9a66b" />
                   <line x1={x} y1={y + 1} x2={x} y2={y + t.l} stroke="#f6e7c4" strokeOpacity={0.22 + 0.5 * d} />
@@ -84,16 +84,16 @@ function Sizer() {
         {slider("Ceiling height", H, setH, 2.4, 5, 0.1, "m")}
       </div>
       <div className="lg:col-span-7">
-        <div className="border border-[#2a211c]/15 bg-white/60 p-6 sm:p-10">
+        <div className="border border-[#141414]/15 bg-white/60 p-6 sm:p-10">
           <svg viewBox="0 0 420 210" className="w-full" role="img" aria-label="Side view of the room with the recommended chandelier height">
-            <rect x={210 - rw / 2} y={ceil} width={rw} height={floor - ceil} fill="none" stroke="#2a211c" strokeOpacity=".3" />
+            <rect x={210 - rw / 2} y={ceil} width={rw} height={floor - ceil} fill="none" stroke="#141414" strokeOpacity=".3" />
             <line x1="210" y1={ceil} x2="210" y2={low - 6} stroke="#b8934f" strokeWidth="1.5" />
             <ellipse cx="210" cy={low} rx={rx} ry={Math.max(6, rx * 0.16)} fill="#c9a66b" fillOpacity=".25" stroke="#b8934f" />
-            <line x1={210 + rw / 2 + 8} y1={low} x2={210 + rw / 2 + 8} y2={floor} stroke="#2a211c" strokeOpacity=".4" strokeDasharray="3 3" />
-            <text x={210 + rw / 2 + 12} y={(low + floor) / 2 + 4} fontSize="11" fill="#2a211c" fillOpacity=".6">2.1 m</text>
+            <line x1={210 + rw / 2 + 8} y1={low} x2={210 + rw / 2 + 8} y2={floor} stroke="#141414" strokeOpacity=".4" strokeDasharray="3 3" />
+            <text x={210 + rw / 2 + 12} y={(low + floor) / 2 + 4} fontSize="11" fill="#141414" fillOpacity=".6">2.1 m</text>
           </svg>
           <p className="f-display mt-6 text-5xl font-light sm:text-6xl">About <span className="text-[#8a6a35]">{diam} cm</span> wide</p>
-          <p className="mt-4 max-w-lg text-[15px] font-light leading-7 text-[#2a211c]/70">
+          <p className="mt-4 max-w-lg text-[15px] font-light leading-7 text-[#141414]/70">
             {H < 2.5 ? "With a low ceiling, choose a flush or low-hung fixture. " : ""}Hang the lowest point about 2.1 m above the floor, or 75 to 85 cm above a dining table. That leaves roughly {Math.max(0, Math.round(H * 100 - 210))} cm of drop from your ceiling. A rule of thumb to start from; we confirm on site.
           </p>
         </div>
@@ -114,22 +114,22 @@ export default function Home() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="relative isolate grid h-[100svh] min-h-[700px] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-[#1d1613] pt-[4.5rem] text-[#f6efe3]">
+      <section className="relative isolate grid h-[100svh] min-h-[540px] max-h-[920px] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-[#0a0a0a] pt-[4.5rem] text-[#f6efe3]">
         <div aria-hidden className="absolute inset-0 -z-10 transition-[background] duration-300" style={{ background: `radial-gradient(65% 60% at 50% 36%, rgba(255,214,150,${0.04 + d * 0.36}), transparent 72%)` }} />
         <div className="relative min-h-0 px-6"><Chandelier d={d} /></div>
-        <div className="mx-auto w-full max-w-[90rem] px-6 pb-8 sm:px-12 sm:pb-10">
-          <div className="grid items-end gap-8 lg:grid-cols-12">
+        <div className="mx-auto w-full max-w-[90rem] px-6 pb-6 sm:px-12 sm:pb-8">
+          <div className="grid items-end gap-5 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-6">
-              <h1 className="f-display lf-rise text-5xl font-light leading-[1.02] sm:text-7xl">Where beautiful rooms <span className="gold-text italic">begin.</span></h1>
-              <p className="lf-rise mt-4 max-w-md text-[15px] font-light leading-7 text-[#f6efe3]/65" style={{ animationDelay: ".15s" }}>Chandeliers, bath and kitchen fixtures, chosen, supplied and installed with care.</p>
+              <h1 className="f-display lf-rise text-4xl font-light leading-[1.04] sm:text-5xl xl:text-6xl">Where beautiful rooms <span className="gold-text italic">begin.</span></h1>
+              <p className="lf-rise mt-4 hidden max-w-md [@media(min-height:720px)]:block text-[15px] font-light leading-7 text-[#f6efe3]/65" style={{ animationDelay: ".15s" }}>Chandeliers, bath and kitchen fixtures, chosen, supplied and installed with care.</p>
             </div>
-            <div className="lf-rise border border-[#c9a66b]/30 bg-[#1d1613]/60 p-5 backdrop-blur-sm lg:col-span-6" style={{ animationDelay: ".3s" }}>
+            <div className="lf-rise border border-[#c9a66b]/30 bg-[#0a0a0a]/60 p-4 backdrop-blur-sm lg:col-span-6" style={{ animationDelay: ".3s" }}>
               <div className="flex items-center justify-between gap-4">
                 <label htmlFor="dimmer" className="f-display text-2xl text-[#ecd9a8]">Dim the room</label>
                 <output className="f-display text-2xl tabular-nums text-[#ecd9a8]">{dim}%</output>
               </div>
-              <input id="dimmer" type="range" min={0} max={100} value={dim} onChange={(e) => setDim(Number(e.target.value))} className="lf-dimmer mt-4" />
-              <div className="mt-5 flex flex-wrap items-center gap-2">
+              <input id="dimmer" type="range" min={0} max={100} value={dim} onChange={(e) => setDim(Number(e.target.value))} className="lf-dimmer mt-3" />
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 {scenes.map((s) => (<button key={s.n} aria-pressed={dim === s.v} onClick={() => setDim(s.v)} className="chip chip-dark lf-focus !px-4 !py-2">{s.n}</button>))}
                 <a href="#rooms" className="btn btn-gold lf-focus ml-auto !px-6 !py-3">Explore</a>
               </div>
@@ -143,13 +143,13 @@ export default function Home() {
         <div className="mx-auto max-w-[90rem]">
           <div className="grid gap-10 lg:grid-cols-12">
             <h2 className="f-display text-5xl font-light leading-[1.05] sm:text-7xl lg:col-span-8">Choosing luxury fixtures shouldn’t feel <span className="italic text-[#8a6a35]">risky.</span></h2>
-            <p className="max-w-md self-end text-base font-light leading-8 text-[#2a211c]/70 lg:col-span-4">We take the worry out of it, with clear sizing, a transparent material breakdown and installation done properly.</p>
+            <p className="max-w-md self-end text-base font-light leading-8 text-[#141414]/70 lg:col-span-4">We take the worry out of it, with clear sizing, a transparent material breakdown and installation done properly.</p>
           </div>
-          <dl className="mt-20 grid gap-0 border-t border-[#2a211c]/15 md:grid-cols-3 md:divide-x md:divide-[#2a211c]/15">
+          <dl className="mt-20 grid gap-0 border-t border-[#141414]/15 md:grid-cols-3 md:divide-x md:divide-[#141414]/15">
             {[["Clear sizing", "Exact dimensions for every piece, before you order."], ["Open materials", "A full breakdown of what each fixture is made from."], ["Engineered installation", "Certified engineers who wire, pipe and position every piece."]].map(([t, x], i) => (
               <div key={t} className={`py-10 ${i === 0 ? "md:pr-10" : "md:px-10"}`}>
                 <dt className="f-display text-3xl">{t}</dt>
-                <dd className="mt-3 max-w-xs text-[15px] font-light leading-7 text-[#2a211c]/65">{x}</dd>
+                <dd className="mt-3 max-w-xs text-[15px] font-light leading-7 text-[#141414]/65">{x}</dd>
               </div>
             ))}
           </dl>
@@ -157,14 +157,14 @@ export default function Home() {
       </section>
 
       {/* Rooms */}
-      <section id="rooms" className="scroll-mt-16 bg-[#ece4d8] px-6 py-24 sm:px-12 lg:py-36">
+      <section id="rooms" className="scroll-mt-16 bg-[#efeeea] px-6 py-24 sm:px-12 lg:py-36">
         <div className="mx-auto max-w-[90rem]">
           <h2 className="f-display text-5xl font-light sm:text-7xl">Three rooms, <span className="italic text-[#8a6a35]">one standard.</span></h2>
           <div className="mt-16 grid gap-6 md:grid-cols-3 md:gap-8">
             {rooms.map((r) => (
               <Link key={r.name} href={`/catalog?cat=${encodeURIComponent(r.cat)}`} className={`lf-focus group relative block aspect-[3/4] overflow-hidden ${r.gap}`}>
                 <img src={r.img} alt={`${r.name} fixtures`} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1d1613]/85 via-[#1d1613]/10 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/85 via-[#0a0a0a]/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-8 text-[#f6efe3]">
                   <h3 className="f-display text-6xl font-light">{r.name}</h3>
                   <p className="mt-2 text-sm font-light text-[#f6efe3]/75">{r.line}</p>
@@ -186,12 +186,12 @@ export default function Home() {
           <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-20">
             <ul className="order-2 lg:order-1 lg:col-span-5">
               {items.map((it, i) => (
-                <li key={it.id} className="border-t border-[#2a211c]/15 last:border-b">
+                <li key={it.id} className="border-t border-[#141414]/15 last:border-b">
                   <button onClick={() => setSel(i)} aria-pressed={sel === i} className="lf-focus w-full py-7 text-left">
-                    <span className={`f-display block text-4xl font-light transition-colors sm:text-5xl ${sel === i ? "text-[#2a211c]" : "text-[#2a211c]/35 hover:text-[#2a211c]/70"}`}>{it.name}</span>
+                    <span className={`f-display block text-4xl font-light transition-colors sm:text-5xl ${sel === i ? "text-[#141414]" : "text-[#141414]/35 hover:text-[#141414]/70"}`}>{it.name}</span>
                     {sel === i && (
                       <span className="lf-fade mt-3 block">
-                        <span className="block max-w-sm text-[15px] font-light leading-7 text-[#2a211c]/70">{it.desc}</span>
+                        <span className="block max-w-sm text-[15px] font-light leading-7 text-[#141414]/70">{it.desc}</span>
                         <Link href={`/contact?item=${encodeURIComponent(it.name)}`} className="lf-focus mt-5 inline-block border-b border-[#8a6a35] pb-1 text-[11px] uppercase tracking-[0.22em] text-[#8a6a35]">Enquire about this piece</Link>
                       </span>
                     )}
@@ -199,7 +199,7 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <div className="order-1 bg-[#ece4d8] lg:order-2 lg:col-span-7">
+            <div className="order-1 bg-[#efeeea] lg:order-2 lg:col-span-7">
               <img key={items[sel].image} src={items[sel].image} alt={items[sel].name} className="lf-fade aspect-[4/3] w-full object-cover lg:aspect-[5/4]" />
             </div>
           </div>
@@ -208,7 +208,7 @@ export default function Home() {
       </section>
 
       {/* Installation */}
-      <section className="relative bg-[#1d1613] px-6 py-24 text-[#f6efe3] sm:px-12 lg:py-36">
+      <section className="relative bg-[#0a0a0a] px-6 py-24 text-[#f6efe3] sm:px-12 lg:py-36">
         <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(50% 60% at 85% 10%, rgba(201,166,107,.18), transparent 70%)" }} />
         <div className="relative mx-auto max-w-[90rem]">
           <div className="grid gap-8 lg:grid-cols-12">
@@ -217,7 +217,7 @@ export default function Home() {
           </div>
           <div className="mt-16 grid gap-px bg-[#c9a66b]/25 md:grid-cols-3">
             {services.map((s) => (
-              <div key={s.t} className="bg-[#1d1613] p-10">
+              <div key={s.t} className="bg-[#0a0a0a] p-10">
                 <h3 className="f-display text-4xl font-light text-[#ecd9a8]">{s.t}</h3>
                 <p className="mt-4 text-[15px] font-light leading-7 text-[#f6efe3]/65">{s.d}</p>
               </div>
@@ -228,10 +228,10 @@ export default function Home() {
       </section>
 
       {/* Sizer */}
-      <section className="bg-[#ece4d8] px-6 py-24 sm:px-12 lg:py-36">
+      <section className="bg-[#efeeea] px-6 py-24 sm:px-12 lg:py-36">
         <div className="mx-auto max-w-[90rem]">
           <h2 className="f-display mb-4 text-5xl font-light sm:text-7xl">What size <span className="italic text-[#8a6a35]">chandelier?</span></h2>
-          <p className="mb-16 max-w-lg text-base font-light leading-8 text-[#2a211c]/70">Tell us about the room and we’ll suggest a width and hanging height.</p>
+          <p className="mb-16 max-w-lg text-base font-light leading-8 text-[#141414]/70">Tell us about the room and we’ll suggest a width and hanging height.</p>
           <Sizer />
         </div>
       </section>
@@ -242,12 +242,12 @@ export default function Home() {
           <h2 className="f-display text-5xl font-light sm:text-7xl lg:col-span-5">Good <span className="italic text-[#8a6a35]">questions</span></h2>
           <div className="lg:col-span-7">
             {faqs.map((f, i) => (
-              <div key={f.q} className="border-t border-[#2a211c]/15 last:border-b">
+              <div key={f.q} className="border-t border-[#141414]/15 last:border-b">
                 <button onClick={() => setFaq(faq === i ? null : i)} aria-expanded={faq === i} className="lf-focus flex w-full items-center justify-between gap-6 py-6 text-left">
                   <span className="f-display text-3xl font-light">{f.q}</span>
                   <span aria-hidden className="text-2xl text-[#8a6a35]">{faq === i ? "–" : "+"}</span>
                 </button>
-                {faq === i && <p className="lf-fade -mt-2 max-w-xl pb-7 text-[15px] font-light leading-7 text-[#2a211c]/70">{f.a}</p>}
+                {faq === i && <p className="lf-fade -mt-2 max-w-xl pb-7 text-[15px] font-light leading-7 text-[#141414]/70">{f.a}</p>}
               </div>
             ))}
           </div>
@@ -255,10 +255,10 @@ export default function Home() {
       </section>
 
       {/* CTA */}
-      <section className="bg-gradient-to-b from-[#efdcaa] to-[#c9a66b] px-6 py-24 text-center text-[#1d1613] sm:px-12">
+      <section className="bg-gradient-to-b from-[#efdcaa] to-[#c9a66b] px-6 py-24 text-center text-[#0a0a0a] sm:px-12">
         <h2 className="f-display mx-auto max-w-3xl text-5xl font-light leading-[1.05] sm:text-7xl">Ready to see it <span className="italic">lit?</span></h2>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <Link href="/catalog" className="btn lf-focus bg-[#1d1613] text-[#ecd9a8] hover:bg-black">Browse the catalog</Link>
+          <Link href="/catalog" className="btn lf-focus bg-[#0a0a0a] text-[#ecd9a8] hover:bg-black">Browse the catalog</Link>
           <Link href="/contact" className="btn btn-ink lf-focus">Talk to us</Link>
         </div>
       </section>

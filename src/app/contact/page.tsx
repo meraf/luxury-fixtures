@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import LocationMap from "../components/LocationMap";
 
 const topics = ["Light fixtures", "Bathroom appliances", "Kitchen appliances", "Installation and site survey", "Something else"];
-const MAP = "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d985.7528698652003!2d38.912950!3d8.785137!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zOMKwNDcnMDYuNSJOIDM4wrA1NCc0Ni42IkU!5e0!3m2!1sen!2set!4v1780319749313!5m2!1sen!2set";
-const field = "lf-focus mt-1 w-full border-b border-[#2a211c]/30 bg-transparent py-3 text-[17px] font-light placeholder:text-[#2a211c]/35";
+const field = "lf-focus mt-1 w-full border-b border-[#141414]/30 bg-transparent py-3 text-[17px] font-light placeholder:text-[#141414]/35";
 
 export default function Contact() {
   const [topic, setTopic] = useState(topics[0]);
@@ -26,7 +26,7 @@ export default function Contact() {
 
   return (
     <div>
-      <section className="relative isolate overflow-hidden bg-[#1d1613] px-6 pb-24 pt-44 text-[#f6efe3] sm:px-12">
+      <section className="relative isolate overflow-hidden bg-[#0a0a0a] px-6 pb-24 pt-44 text-[#f6efe3] sm:px-12">
         <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(50% 90% at 20% 0%, rgba(255,214,150,.28), transparent 70%)" }} />
         <div className="mx-auto grid max-w-[90rem] gap-10 lg:grid-cols-12">
           <h1 className="f-display lf-rise text-6xl font-light leading-[1.02] sm:text-8xl lg:col-span-7">Let’s talk <span className="gold-text italic">light.</span></h1>
@@ -46,29 +46,27 @@ export default function Contact() {
             {sent ? (
               <div className="lf-fade border border-[#c9a66b] p-10 sm:p-14">
                 <h2 className="f-display text-5xl font-light">Your email is ready.</h2>
-                <p className="mt-5 max-w-md text-base font-light leading-8 text-[#2a211c]/70">Your mail app should have opened with your message filled in. Press send there and we’ll reply soon. Nothing opened? Write to concierge@luxury-fixtures.com.</p>
+                <p className="mt-5 max-w-md text-base font-light leading-8 text-[#141414]/70">Your mail app should have opened with your message filled in. Press send there and we’ll reply soon. Nothing opened? Write to concierge@luxury-fixtures.com.</p>
                 <button onClick={() => setSent(false)} className="btn btn-ink lf-focus mt-8">Edit message</button>
               </div>
             ) : (
               <form onSubmit={submit} className="space-y-9">
                 <div className="grid gap-9 sm:grid-cols-2">
-                  <label className="block text-sm text-[#2a211c]/60">Your name<input name="name" required autoComplete="name" className={field} /></label>
-                  <label className="block text-sm text-[#2a211c]/60">Phone<input name="phone" type="tel" autoComplete="tel" className={field} /></label>
+                  <label className="block text-sm text-[#141414]/60">Your name<input name="name" required autoComplete="name" className={field} /></label>
+                  <label className="block text-sm text-[#141414]/60">Phone<input name="phone" type="tel" autoComplete="tel" className={field} /></label>
                 </div>
                 <fieldset>
-                  <legend className="mb-4 text-sm text-[#2a211c]/60">I’m interested in</legend>
+                  <legend className="mb-4 text-sm text-[#141414]/60">I’m interested in</legend>
                   <div className="flex flex-wrap gap-2">{topics.map((t) => (<button type="button" key={t} aria-pressed={topic === t} onClick={() => setTopic(t)} className="chip lf-focus">{t}</button>))}</div>
                 </fieldset>
                 {item && <p className="text-sm text-[#8a6a35]">About: {item}</p>}
-                <label className="block text-sm text-[#2a211c]/60">Your message<textarea name="message" required rows={5} placeholder="Room size, ceiling height, style, timing…" className={`${field} resize-y`} /></label>
+                <label className="block text-sm text-[#141414]/60">Your message<textarea name="message" required rows={5} placeholder="Room size, ceiling height, style, timing…" className={`${field} resize-y`} /></label>
                 <button type="submit" className="btn btn-gold lf-focus">Send message</button>
               </form>
             )}
           </div>
         </div>
-        <div className="mx-auto mt-24 max-w-[90rem] border border-[#c9a66b]/40 p-2">
-          <iframe title="Location" src={MAP} loading="lazy" className="h-96 w-full border-0 [filter:grayscale(.6)_sepia(.2)]" />
-        </div>
+        <div className="mx-auto mt-24 max-w-[90rem]"><LocationMap /></div>
       </section>
     </div>
   );
