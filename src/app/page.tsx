@@ -1,229 +1,183 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import "./luxe.css";
+
+const categories = [
+  { id: "lighting", name: "Light Fixtures" },
+  { id: "bathroom", name: "Bathroom Appliances" },
+  { id: "kitchen", name: "Kitchen Appliances" },
+] as const;
+
+type Tab = (typeof categories)[number]["id"];
+
+const products: Record<Tab, { name: string; desc: string; image: string }[]> = {
+  lighting: [
+    { name: "Kemi Halo Cascade", desc: "Interlocking rings of warm LED, hung in a slow cascade.", image: "https://images.unsplash.com/photo-1565814636199-ae8133055c1c?auto=format&fit=crop&w=1200&q=80" },
+    { name: "Halo Crystal Linear", desc: "A linear crystal channel that runs the length of the ceiling.", image: "https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=1200&q=80" },
+    { name: "Cradle Brass Sconce", desc: "Hand-finished, patinated brass for washing a wall in light.", image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=1200&q=80" },
+  ],
+  bathroom: [
+    { name: "Thermostatic Cascade Unit", desc: "Multi-zone digital flow control that holds your temperature.", image: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1200&q=80" },
+    { name: "Aero Matte Basins", desc: "Custom cast-stone basins with a soft matte finish.", image: "https://images.unsplash.com/photo-1595515106878-92b81ac417d8?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&dl=sanibell-bv-7nLG1HDJW2k-unsplash.jpg" },
+    { name: "Hydro-Massage Column", desc: "A recessed shower column with high-pressure mist.", image: "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=1200&q=80" },
+  ],
+  kitchen: [
+    { name: "Pro-induction Core Matrix", desc: "A flush-mount induction deck with multiple cooking zones.", image: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1200&q=80" },
+    { name: "Linear Extraction Plane", desc: "A concealed ceiling hood that clears the whole perimeter.", image: "https://images.unsplash.com/photo-1593853761096-d0423b545cf9?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&dl=julia-i3NR1cnwqUo-unsplash.jpg" },
+    { name: "Crystalline Cold Vault", desc: "Integrated, climate-controlled cold storage.", image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80" },
+  ],
+};
+
+const promises = [
+  { title: "Clear sizing", text: "Exact dimensions for every piece, before you order." },
+  { title: "Open materials", text: "A full breakdown of what each fixture is made from." },
+  { title: "Engineered installation", text: "Certified engineers who wire, pipe and position every piece." },
+];
+
+const services = [
+  { title: "Full-house plumbing", text: "Manifold building, pressure loops and structural drainage for your bathroom appliances." },
+  { title: "Electrical networks", text: "Low-voltage lighting controller links, home panel pairing and dedicated main power distribution." },
+  { title: "Architectural light positioning", text: "Laser-aligned track systems, heavy chandeliers and wet-zone luminaires, placed with precision." },
+];
 
 export default function SuperUIPage() {
-  const [activeTab, setActiveTab] = useState("lighting");
-
-  const categories = [
-    { id: "lighting", name: "Light Fixtures" },
-    { id: "bathroom", name: "Bathroom Appliances" },
-    { id: "kitchen", name: "Kitchen Appliances" }
-  ];
-
-  const products = {
-    lighting: [
-      { 
-        name: "Kemi Halo Cascade", 
-        desc: "Multi-axis interlocking warm-LED ring system.",
-        image: "https://images.unsplash.com/photo-1565814636199-ae8133055c1c?auto=format&fit=crop&w=800&q=80"
-      },
-      { 
-        name: "Halo Crystal Linear", 
-        desc: "Multi-axis ceiling luminaire channel grid.",
-        image: "https://images.unsplash.com/photo-1615873968403-89e068629265?auto=format&fit=crop&w=800&q=80"
-      },
-      { 
-        name: "Cradle Brass Sconce", 
-        desc: "Hand-finished patinated wall lighting node.",
-        image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80"
-      }
-    ],
-    bathroom: [
-      { 
-        name: "Thermostatic Cascade Unit", 
-        desc: "Digital multi-zone smart flow control cluster.",
-        image: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80"
-      },
-      { 
-        name: "Aero Matte Basins", 
-        desc: "Custom cast-stone wash architecture elements.",
-        image: "https://images.unsplash.com/photo-1595515106878-92b81ac417d8?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&dl=sanibell-bv-7nLG1HDJW2k-unsplash.jpg"     },
-      { 
-        name: "Hydro-Massage Column", 
-        desc: "Recessed high-pressure environmental mist tower.",
-        image: "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=800&q=80"
-      }
-    ],
-    kitchen: [
-      { 
-        name: "Pro-induction Core Matrix", 
-        desc: "Seamless flush-mount multi-zone cooking deck.",
-        image: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80"
-      },
-      { 
-        name: "Linear Extraction Plane", 
-        desc: "High-volume concealed perimeter ceiling hood.",
-        image: "https://images.unsplash.com/photo-1593853761096-d0423b545cf9?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&dl=julia-i3NR1cnwqUo-unsplash.jpg"   },
-      { 
-        name: "Crystalline Cold Vault", 
-        desc: "Integrated smart-climate preservation system.",
-        image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80"
-      }
-    ]
-  };
+  const [activeTab, setActiveTab] = useState<Tab>("lighting");
+  const [dim, setDim] = useState(72);
+  const mask = "radial-gradient(ellipse at center, #000 52%, transparent 72%)";
 
   return (
-    <div className="w-full bg-[#f9f8f6]">
-      
-      {/* 1. HERO BLOCK: Seamless Shared Environment Canvas */}
-      <section className="relative min-h-[85vh] grid grid-cols-1 lg:grid-cols-12 bg-[#141619] overflow-hidden border-b border-black/20">
-        
-        {/* LEFT BRAND TEXT COLUMN */}
-        <div className="lg:col-span-5 flex flex-col justify-center px-8 sm:px-16 z-10 pt-28 pb-16 space-y-6 bg-transparent">
-          <div className="text-[11px] font-mono tracking-[0.4em] text-[#d4a373] uppercase select-none">
-            LUXURY FIXTURES
-          </div>
-          
-          <h1 className="text-4xl sm:text-6xl font-serif text-white tracking-tight leading-[1.1]">
-            Luxury Chandeliers & Fixtures 
-          </h1>
-          
-          <p className="text-xs sm:text-sm text-neutral-400 font-light max-w-md leading-relaxed">
-            An architectural statement defined by fluid geometry. This piece features cascading interlocking halos embedded with continuous low-voltage luminaires, casting a warm ambient wash over modern spaces.
-          </p>
-          
-          <div className="pt-4">
-            <button className="bg-white/5 hover:bg-white text-white hover:text-black font-medium tracking-widest text-[10px] uppercase py-3.5 px-8 rounded-full border border-white/10 shadow-xl transition-all duration-300">
-              Explore Piece
-            </button>
-          </div>
-        </div>
-
-        {/* RIGHT PANEL: High-End Minimal Backlighting Layout */}
-        <div className="lg:col-span-7 relative w-full h-[500px] lg:h-auto flex items-center justify-center lg:items-start lg:justify-start bg-transparent select-none lg:pt-20 lg:pl-10">
-          
-          {/* ASSET CLUSTER: Kept high to clear the bottom fading barrier */}
-          <div className="relative w-full h-full flex items-center justify-center lg:inset-auto lg:w-auto lg:h-auto lg:transform lg:-translate-y-10">
-            
-            {/* Photographic Asset Isolator Container */}
-            <div className="relative w-full h-full max-w-[840px] max-h-[480px] flex items-center justify-center p-4 z-10 [mask-image:radial-gradient(ellipse_at_center,white_55%,transparent_70%)] [webkit-mask-image:radial-gradient(ellipse_at_center,white_35%,transparent_70%)]">
-              <img 
-                src="https://images.unsplash.com/photo-1598155038124-0ae4d7300461?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&dl=wesley-shen-2h36PYpcUkg-unsplash.jpg&w=2400" 
-                alt="White and Gold Premium Luxury Chandelier"
-                className="w-full h-full object-contain opacity-95 filter brightness-105 contrast-115 drop-shadow-[0_0_25px_rgba(212,163,115,0.2)]"
-              />
+    <div className="f-body w-full bg-[#ebe9e4] text-[#1b1917]">
+      {/* Hero: the dimmer lights the room */}
+      <section className="relative isolate overflow-hidden bg-[#0c0b0a] text-[#f1ede4]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 transition-opacity duration-300"
+          style={{ opacity: dim / 100, background: "radial-gradient(55% 60% at 68% 40%, rgba(201,164,106,.36), rgba(201,164,106,.07) 50%, transparent 72%)" }}
+        />
+        <div className="mx-auto grid min-h-[100svh] max-w-[90rem] items-center gap-4 px-6 pb-14 pt-28 sm:px-12 lg:grid-cols-12 lg:gap-8">
+          <div className="order-2 lg:order-1 lg:col-span-5">
+            <h1 className="f-display lf-rise text-[2.75rem] font-normal leading-[1.04] tracking-tight sm:text-6xl xl:text-7xl">
+              Where every room begins with light.
+            </h1>
+            <p className="lf-rise mt-6 max-w-md text-[15px] font-light leading-7 text-[#f1ede4]/70" style={{ animationDelay: ".15s" }}>
+              Chandeliers, bathroom and kitchen fixtures for homes built to be lived in beautifully. Chosen, supplied and installed by one team.
+            </p>
+            <div className="lf-rise mt-9 flex flex-wrap items-center gap-x-8 gap-y-4" style={{ animationDelay: ".3s" }}>
+              <a href="#collection" className="lf-focus border border-[#c9a46a] px-8 py-3.5 text-sm tracking-wide transition-colors hover:bg-[#c9a46a] hover:text-[#0c0b0a]">
+                Explore the collection
+              </a>
+              <Link href="/contact" className="lf-focus text-sm text-white/70 underline decoration-[#c9a46a]/60 underline-offset-8 transition-colors hover:text-white">
+                Book a consultation
+              </Link>
             </div>
           </div>
 
+          <div className="lf-rise order-1 lg:order-2 lg:col-span-7" style={{ animationDelay: ".1s" }}>
+            <div className="mx-auto aspect-[4/3] max-h-[68svh] w-full select-none p-4" style={{ maskImage: mask, WebkitMaskImage: mask }}>
+              <img
+                src="https://images.unsplash.com/photo-1598155038124-0ae4d7300461?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&dl=wesley-shen-2h36PYpcUkg-unsplash.jpg&w=2400"
+                alt="White and gold luxury chandelier"
+                className="h-full w-full object-contain transition-[filter] duration-300"
+                style={{ filter: `brightness(${0.45 + (dim / 100) * 0.7}) contrast(1.12)` }}
+              />
+            </div>
+            <label className="mx-auto mt-2 flex w-fit items-center gap-4 text-xs text-white/60">
+              <span>Dim the room</span>
+              <input type="range" min={0} max={100} value={dim} onChange={(e) => setDim(Number(e.target.value))} className="lf-dimmer" />
+              <output className="w-9 tabular-nums">{dim}%</output>
+            </label>
+          </div>
         </div>
-
-        {/* Smooth transitional gradient pouring cleanly into the section below */}
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#f9f8f6] to-transparent pointer-events-none z-20" />
       </section>
 
-      {/* 2. REASSURANCE CONTEXT BANNER */}
-      <section className="max-w-7xl mx-auto py-12 px-6 sm:px-12 text-center border-b border-neutral-200">
-        <h3 className="text-xl sm:text-2xl font-serif text-[#2c2e33] tracking-tight">
-          Choosing luxury fixtures <span className="italic text-neutral-500">shouldn’t feel risky.</span>
-        </h3>
-        <p className="text-xs text-neutral-500 mt-2 font-light">
-          We eliminate the worry — clear sizing metrics, transparent material breakdown, and flawless installation engineering.
-        </p>
+      {/* Reassurance */}
+      <section className="mx-auto max-w-[90rem] px-6 py-24 sm:px-12 lg:py-32">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <h2 className="f-display text-4xl font-normal leading-[1.1] tracking-tight sm:text-5xl lg:col-span-7">
+            Choosing luxury fixtures shouldn’t feel risky.
+          </h2>
+          <p className="max-w-md self-end text-[15px] leading-7 text-[#1b1917]/70 lg:col-span-5">
+            We take the worry out of it, with clear sizing, a transparent material breakdown and installation done properly.
+          </p>
+        </div>
+        <dl className="mt-16 grid divide-y divide-[#1b1917]/15 border-t border-[#1b1917]/15 md:grid-cols-3 md:divide-x md:divide-y-0">
+          {promises.map((p, i) => (
+            <div key={p.title} className={`py-8 md:py-10 ${i === 0 ? "md:pr-8" : "md:px-8"}`}>
+              <dt className="f-display text-2xl">{p.title}</dt>
+              <dd className="mt-3 max-w-xs text-[15px] leading-7 text-[#1b1917]/65">{p.text}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* 3. PRODUCT CATALOGUE TRACKS */}
-      <section className="w-full py-20 px-6 sm:px-12 max-w-7xl mx-auto">
-        <div className="space-y-12">
-          
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-2 bg-neutral-100 p-2 rounded-2xl max-w-2xl mx-auto border border-neutral-200 shadow-inner">
-            {categories.map((tab) => (
+      {/* Collection */}
+      <section id="collection" className="mx-auto max-w-[90rem] scroll-mt-20 px-6 pb-28 sm:px-12 lg:pb-36">
+        <h2 className="f-display mb-10 text-4xl font-normal tracking-tight sm:text-5xl">The collection</h2>
+        <div role="tablist" aria-label="Collections" className="flex flex-wrap gap-x-10 gap-y-2 border-b border-[#1b1917]/15">
+          {categories.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
               <button
                 key={tab.id}
+                role="tab"
+                aria-selected={active}
                 onClick={() => setActiveTab(tab.id)}
-                className={`w-full sm:w-auto flex-1 text-center text-[11px] uppercase tracking-widest font-bold py-3 px-6 rounded-xl transition-all duration-300 ${
-                  activeTab === tab.id
-                    ? "bg-[#2c2e33] text-white shadow-md"
-                    : "text-neutral-500 hover:text-black"
-                }`}
+                className={`lf-focus -mb-px border-b-2 pb-4 pt-2 text-[15px] transition-colors ${active ? "border-[#9a7637] text-[#1b1917]" : "border-transparent text-[#1b1917]/50 hover:text-[#1b1917]"}`}
               >
                 {tab.name}
               </button>
-            ))}
-          </div>
+            );
+          })}
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {products[activeTab as keyof typeof products].map((item, idx) => (
-              <div 
-                key={idx} 
-                className="bg-white border border-neutral-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl hover:border-[#d4a373]/50 transition-all duration-300 flex flex-col justify-between group"
-              >
-                <div className="space-y-4">
-                  <div className="w-full h-48 bg-neutral-50 rounded-xl overflow-hidden border border-neutral-200/60 transition-all duration-300">
-                    <img 
-                      src={item.image}
-                      alt={item.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
-                    />
-                  </div>
-                  <h4 className="text-lg font-bold text-[#2c2e33] tracking-tight">{item.name}</h4>
-                  <p className="text-xs text-neutral-500 font-light leading-relaxed">{item.desc}</p>
-                </div>
-                
-                <div className="flex justify-end items-center pt-6 mt-6 border-t border-neutral-100">
-                  <span className="text-[10px] uppercase tracking-wider text-neutral-600 bg-neutral-100 px-4 py-2 rounded-md group-hover:bg-[#d4a373] group-hover:text-white transition-all cursor-pointer">
-                    View Blueprint
-                  </span>
-                </div>
+        <div key={activeTab} className="lf-fade mt-12 grid gap-x-8 gap-y-14 md:grid-cols-12">
+          {products[activeTab].map((item, i) => (
+            <article key={item.name} className={i === 0 ? "md:col-span-7 md:row-span-2" : "md:col-span-5"}>
+              <div className="overflow-hidden bg-[#d6d3cc]">
+                <img
+                  src={item.image}
+                  alt={item.name}
+                  loading="lazy"
+                  className={`w-full object-cover ${i === 0 ? "aspect-[4/5]" : "aspect-[4/3] md:aspect-[16/10]"}`}
+                />
               </div>
-            ))}
-          </div>
-
+              <h3 className="f-display mt-5 text-2xl">{item.name}</h3>
+              <p className="mt-2 max-w-sm text-[15px] leading-7 text-[#1b1917]/65">{item.desc}</p>
+              <Link href="/catalog" className="lf-focus mt-4 inline-block text-sm underline decoration-[#9a7637] underline-offset-8 transition-colors hover:text-[#9a7637]">
+                View blueprint
+              </Link>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* 4. TECHNICAL EXECUTION WING */}
-      <section className="bg-neutral-900 text-white py-24 px-6 sm:px-12 border-t border-neutral-800">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          
-          <div className="lg:col-span-5 space-y-6">
-            <span className="text-[10px] font-mono tracking-[0.4em] text-[#d4a373] uppercase block">
-              Site Execution Wing
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-serif tracking-tight leading-tight">
-              Full House Turnkey <br />
-              <span className="italic text-neutral-400 font-normal">Installation Services.</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-neutral-400 font-light leading-relaxed">
-              We deploy an independent, certified network of engineers and masters to wire, pipe, and position your hardware safely.
+      {/* Installation */}
+      <section className="bg-[#0c0b0a] px-6 py-24 text-[#f1ede4] sm:px-12 lg:py-32">
+        <div className="mx-auto grid max-w-[90rem] gap-16 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <h2 className="f-display text-4xl font-normal leading-[1.1] tracking-tight sm:text-5xl">Full-house turnkey installation.</h2>
+            <p className="mt-6 max-w-md text-[15px] font-light leading-7 text-[#f1ede4]/70">
+              An independent network of certified engineers and master craftsmen wires, pipes and positions your fixtures safely.
             </p>
-
-            <div className="bg-white/[0.03] border-l-2 border-[#d4a373] p-5 rounded-r-xl">
-              <span className="text-[9px] font-mono tracking-widest text-[#d4a373] font-bold block mb-1">
-                SEPARATE SERVICE TERMS //
-              </span>
-              <p className="text-xs text-neutral-300 font-light leading-normal">
-                Installation contracts are completely separated from product distribution invoicing and require standalone site surveying.
-              </p>
-            </div>
+            <p className="mt-8 max-w-md border-l border-[#c9a46a] pl-5 text-sm leading-6 text-[#f1ede4]/60">
+              Installation is contracted separately from product supply and begins with a standalone site survey.
+            </p>
+            <Link href="/contact" className="lf-focus mt-10 inline-block border border-[#c9a46a] px-8 py-3.5 text-sm tracking-wide transition-colors hover:bg-[#c9a46a] hover:text-[#0c0b0a]">
+              Request a site survey
+            </Link>
           </div>
-
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="bg-white/[0.02] border border-white/5 p-6 rounded-xl space-y-2">
-              <h4 className="text-sm font-bold text-[#d4a373] uppercase tracking-wider">01 / Full-House Plumbing</h4>
-              <p className="text-xs text-neutral-400 font-light leading-relaxed">
-                Manifold building, back-end pressure loops, and structural drainage execution for vanished bath appliances.
-              </p>
-            </div>
-
-            <div className="bg-white/[0.02] border border-white/5 p-6 rounded-xl space-y-2">
-              <h4 className="text-sm font-bold text-[#d4a373] uppercase tracking-wider">02 / Electrical Networks</h4>
-              <p className="text-xs text-neutral-400 font-light leading-relaxed">
-                Low-voltage lighting controller links, automated home panel pairings, and dedicated main power distributions.
-              </p>
-            </div>
-
-            <div className="bg-white/[0.02] border border-white/5 p-6 rounded-xl space-y-2 sm:col-span-2">
-              <h4 className="text-sm font-bold text-[#d4a373] uppercase tracking-wider">03 / Architectural Light Positioning</h4>
-              <p className="text-xs text-neutral-400 font-light leading-relaxed">
-                Laser-aligned track systems, heavy chandeliers, and master wet-zone ambient luminaire integration.
-              </p>
-            </div>
-          </div>
-
+          <ul className="border-t border-white/15 lg:col-span-7 lg:col-start-6">
+            {services.map((s) => (
+              <li key={s.title} className="grid gap-3 border-b border-white/15 py-8 md:grid-cols-5 md:gap-8">
+                <h3 className="f-display text-2xl text-[#c9a46a] md:col-span-2">{s.title}</h3>
+                <p className="text-[15px] font-light leading-7 text-[#f1ede4]/65 md:col-span-3">{s.text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
-
     </div>
   );
 }
