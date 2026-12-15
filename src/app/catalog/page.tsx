@@ -1,98 +1,124 @@
 "use client";
-import { useState } from 'react';
 
-const catalogItems = [
-  { 
-    id: "L-101", 
-    category: "Light", 
-    name: "Grand Chandelier", 
-    image: "https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?auto=format&fit=crop&w=800&q=80", 
-    desc: "Hand-blown glass with brass finish." 
-  },
-  { 
-    id: "L-102", 
-    category: "Light", 
-    name: "Wall Sconce", 
-    image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80", 
-    desc: "Minimalist geometric wall lighting." 
-  },
-  { 
-    id: "K-201", 
-    category: "Kitchen", 
-    name: "Deep Basin Sink", 
-    image: "https://images.unsplash.com/photo-1595515106878-92b81ac417d8?ixlib=rb-4.1.0&q=85&fm=jpg&crop=entropy&cs=srgb&dl=sanibell-bv-7nLG1HDJW2k-unsplash.jpg"  },
-  { 
-    id: "B-301", 
-    category: "Bathroom", 
-    name: "Floating Vanity", 
-    image: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80", 
-    desc: "Oak finish, soft-close drawers." 
-  },
-];
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { showcase, type Piece } from "../../lib/showcase";
+
+// Reads /api/products when it returns usable data, otherwise shows the built-in collection.
+function normalize(r: any, i: number): Piece {
+  return {
+    id: String(r.id ?? i),
+    name: r.name ?? r.title ?? "Untitled piece",
+    desc: r.description ?? r.desc ?? "",
+    image: r.image ?? r.imageUrl ?? r.image_url ?? r.img ?? "",
+    category: String(r.category?.name ?? r.category ?? r.categoryName ?? "Other"),
+    price: r.price,
+  };
+}
 
 export default function CatalogPage() {
-  const [activeTab, setActiveTab] = useState("Light");
-  const categories = ["Light", "Kitchen", "Bathroom"];
+  const [items, setItems] = useState<Piece[]>(showcase);
+  const [loading, setLoading] = useState(true);
+  const [cat, setCat] = useState("All");
+  const [q, setQ] = useState("");
+  const [sort, setSort] = useState("az");
+  const [open, setOpen] = useState<Piece | null>(null);
 
-  const filteredItems = catalogItems.filter(item => item.category === activeTab);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/products")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j) => {
+        const rows = Array.isArray(j) ? j : j?.products;
+        if (live && Array.isArray(rows) && rows.length) setItems(rows.map(normalize));
+      })
+      .catch(() => {})
+      .finally(() => live && setLoading(false));
+    return () => { live = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [open]);
+
+  const cats = useMemo(() => ["All", ...Array.from(new Set(items.map((i) => i.category)))], [items]);
+  const shown = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    const list = items.filter((i) => (cat === "All" || i.category === cat) && (!s || `${i.name} ${i.desc}`.toLowerCase().includes(s)));
+    return list.sort((a, b) => (sort === "az" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name)));
+  }, [items, cat, q, sort]);
 
   return (
-    <main className="w-full bg-[#FAFAFA] text-slate-900 min-h-screen py-16">
-      
-      {/* 1. HEADER */}
-      <section className="max-w-6xl mx-auto px-6 mb-12">
-        <h1 className="text-4xl md:text-5xl font-serif mb-8 text-center">Collections</h1>
-        
-        {/* CENTERED TABS */}
-        <div className="flex justify-center space-x-8 border-b border-slate-200">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveTab(cat)}
-              className={`pb-4 text-sm uppercase tracking-[0.2em] transition-all px-2 ${
-                activeTab === cat 
-                ? "text-blue-600 border-b-2 border-blue-600 font-medium" 
-                : "text-slate-400 hover:text-slate-600"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+    <div className="min-h-screen bg-[#f5f3ef] px-6 pb-28 pt-36 text-[#13191b] sm:px-12">
+      <div className="mx-auto max-w-[90rem]">
+        <h1 className="f-display lf-rise text-6xl leading-none sm:text-8xl">The <span className="italic">catalog</span></h1>
+        <p className="mt-5 max-w-lg text-base leading-7 text-[#13191b]/65">Every light, basin, shower and cooker we supply. Search, filter by room, and open any piece for a closer look.</p>
+
+        <div className="mt-12 flex flex-col gap-5 border-y border-[#13191b]/15 py-5 lg:flex-row lg:items-center lg:justify-between">
+          <div role="tablist" aria-label="Rooms" className="flex flex-wrap gap-2">
+            {cats.map((c) => (
+              <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(c)}
+                className={`lf-focus rounded-full border px-5 py-2 text-sm transition-colors ${cat === c ? "border-[#13191b] bg-[#13191b] text-white" : "border-[#13191b]/20 text-[#13191b]/65 hover:border-[#13191b]"}`}>{c}</button>
+            ))}
+          </div>
+          <div className="flex gap-3">
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search pieces" aria-label="Search pieces"
+              className="lf-focus w-full rounded-full border border-[#13191b]/20 bg-transparent px-5 py-2 text-sm placeholder:text-[#13191b]/40 lg:w-64" />
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort"
+              className="lf-focus rounded-full border border-[#13191b]/20 bg-transparent px-4 py-2 text-sm">
+              <option value="az">A to Z</option>
+              <option value="za">Z to A</option>
+            </select>
+          </div>
         </div>
-      </section>
 
-      {/* 2. GRID */}
-      <section className="max-w-6xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredItems.map((item) => (
-            <div 
-              key={item.id} 
-              className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden hover:shadow-2xl transition-all duration-300"
-            >
-              {/* IMAGE CONTAINER */}
-              <div className="w-full h-64 bg-slate-100 overflow-hidden relative">
-                <img 
-                  src={item.image} 
-                  alt={item.name} 
-                  className="w-full h-full object-cover object-center" 
-                  loading="lazy"
-                />
-              </div>
-
-              {/* DETAILS */}
-              <div className="p-8">
-                <span className="text-[10px] font-mono text-slate-400 mb-2 block">#{item.id}</span>
-                <h3 className="text-xl font-serif mb-2 text-slate-800">{item.name}</h3>
-                <p className="text-slate-500 text-sm leading-relaxed mb-6"> {item.desc} </p>
-                
-                <button className="w-full py-3 border border-slate-200 rounded-lg text-xs uppercase tracking-widest hover:bg-slate-900 hover:text-white transition-colors">
-                  View Details
+        {loading ? (
+          <p className="py-24 text-center text-[#13191b]/50">Loading the collection…</p>
+        ) : shown.length === 0 ? (
+          <div className="py-24 text-center">
+            <p className="f-display text-4xl">Nothing matches that.</p>
+            <button onClick={() => { setQ(""); setCat("All"); }} className="lf-focus mt-6 rounded-full border border-[#13191b] px-6 py-2.5 text-sm">Clear search and filters</button>
+          </div>
+        ) : (
+          <ul className="mt-12 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((p) => (
+              <li key={p.id}>
+                <button onClick={() => setOpen(p)} className="lf-focus group block w-full text-left">
+                  <div className="aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-[#e1ddd4]">
+                    {p.image ? <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /> : <div className="f-display flex h-full items-center justify-center text-8xl text-[#13191b]/20">{p.name[0]}</div>}
+                  </div>
+                  <div className="mt-4 flex items-baseline justify-between gap-4">
+                    <h2 className="f-display text-2xl">{p.name}</h2>
+                    <span className="shrink-0 text-sm text-[#13191b]/50">{p.price ? Number(p.price).toLocaleString() || String(p.price) : p.category}</span>
+                  </div>
                 </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {open && (
+        <div role="dialog" aria-modal="true" aria-label={open.name} onClick={() => setOpen(null)} className="lf-fade fixed inset-0 z-[60] flex items-end bg-[#0b1013]/80 backdrop-blur-sm sm:items-center sm:justify-center sm:p-8">
+          <div onClick={(e) => e.stopPropagation()} className="grid max-h-[92svh] w-full max-w-5xl overflow-auto rounded-t-[2rem] bg-[#f5f3ef] sm:rounded-[2rem] md:grid-cols-2">
+            <div className="aspect-[4/3] bg-[#e1ddd4] md:aspect-auto">{open.image && <img src={open.image} alt={open.name} className="h-full w-full object-cover" />}</div>
+            <div className="flex flex-col justify-between gap-10 p-8 sm:p-12">
+              <div>
+                <p className="text-sm text-[#13191b]/50">{open.category}</p>
+                <h2 className="f-display mt-2 text-4xl leading-tight sm:text-5xl">{open.name}</h2>
+                <p className="mt-5 text-base leading-7 text-[#13191b]/70">{open.desc || "Ask us for sizing, materials and finish options."}</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link href={`/contact?item=${encodeURIComponent(open.name)}`} className="lf-focus rounded-full bg-[#13191b] px-7 py-3 text-sm text-white">Enquire about this piece</Link>
+                <button autoFocus onClick={() => setOpen(null)} className="lf-focus rounded-full border border-[#13191b]/25 px-7 py-3 text-sm">Close</button>
               </div>
             </div>
-          ))}
+          </div>
         </div>
-      </section>
-    </main>
+      )}
+    </div>
   );
 }
