@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import LocationMap from "../components/LocationMap";
+import LocationMap from "@/components/LocationMap";
+import { SITE } from "@/lib/site";
 
 const topics = ["Light fixtures", "Bathroom appliances", "Kitchen appliances", "Installation and site survey", "Something else"];
 const field = "lf-focus mt-1 w-full border-b border-[#141414]/30 bg-transparent py-3 text-[17px] font-light placeholder:text-[#141414]/35";
@@ -20,7 +21,7 @@ export default function Contact() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const body = `Name: ${f.get("name")}\nPhone: ${f.get("phone")}\nInterested in: ${topic}${item ? ` (${item})` : ""}\n\n${f.get("message")}`;
-    window.location.href = `mailto:concierge@luxury-fixtures.com?subject=${encodeURIComponent("Enquiry: " + (item || topic))}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Enquiry: " + (item || topic))}&body=${encodeURIComponent(body)}`;
     setSent(true);
   }
 
@@ -38,15 +39,15 @@ export default function Contact() {
         <div className="mx-auto grid max-w-[90rem] gap-20 lg:grid-cols-12">
           <dl className="space-y-10 lg:col-span-4">
             <div><dt className="text-xs uppercase tracking-[0.22em] text-[#8a6a35]">Visit</dt><dd className="f-display mt-2 text-3xl font-light">Dukem Condominium,<br />Bishoftu, Ethiopia</dd></div>
-            <div><dt className="text-xs uppercase tracking-[0.22em] text-[#8a6a35]">Call</dt><dd className="f-display mt-2 text-3xl font-light"><a href="tel:+251900000000" className="lf-focus hover:text-[#8a6a35]">+251 900 000 000</a></dd></div>
-            <div><dt className="text-xs uppercase tracking-[0.22em] text-[#8a6a35]">Write</dt><dd className="f-display mt-2 break-all text-3xl font-light"><a href="mailto:concierge@luxury-fixtures.com" className="lf-focus hover:text-[#8a6a35]">concierge@luxury-fixtures.com</a></dd></div>
+            <div><dt className="text-xs uppercase tracking-[0.22em] text-[#8a6a35]">Call</dt><dd className="f-display mt-2 text-3xl font-light"><a href={`tel:${SITE.phoneHref}`} className="lf-focus hover:text-[#8a6a35]">{SITE.phoneDisplay}</a></dd></div>
+            <div><dt className="text-xs uppercase tracking-[0.22em] text-[#8a6a35]">Write</dt><dd className="f-display mt-2 break-all text-3xl font-light"><a href={`mailto:${SITE.email}`} className="lf-focus hover:text-[#8a6a35]">{SITE.email}</a></dd></div>
           </dl>
 
           <div className="lg:col-span-8">
             {sent ? (
               <div className="lf-fade border border-[#c9a66b] p-10 sm:p-14">
                 <h2 className="f-display text-5xl font-light">Your email is ready.</h2>
-                <p className="mt-5 max-w-md text-base font-light leading-8 text-[#141414]/70">Your mail app should have opened with your message filled in. Press send there and we’ll reply soon. Nothing opened? Write to concierge@luxury-fixtures.com.</p>
+                <p className="mt-5 max-w-md text-base font-light leading-8 text-[#141414]/70">Your mail app should have opened with your message filled in. Press send there and we’ll reply soon. Nothing opened? Write to {SITE.email}.</p>
                 <button onClick={() => setSent(false)} className="btn btn-ink lf-focus mt-8">Edit message</button>
               </div>
             ) : (
@@ -66,8 +67,8 @@ export default function Contact() {
             )}
           </div>
         </div>
-        <div className="mx-auto mt-24 max-w-[90rem]"><LocationMap /></div>
-      </section>
+        </section>
+      <LocationMap />
     </div>
   );
 }

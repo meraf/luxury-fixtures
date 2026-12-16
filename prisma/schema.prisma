@@ -27,6 +27,7 @@ model Product {
   warehouseStock Int         @default(0)
   shopStock      Int         @default(0)
   status         String      @default("ACTIVE")
+  lowStockThreshold Int      @default(3)
   categoryId     Int
   category       Category    @relation(fields: [categoryId], references: [id])
   orderItems     OrderItem[]
@@ -58,12 +59,17 @@ model OrderItem {
 }
 
 model Sale {
-  id          Int        @id @default(autoincrement())
-  total       Float
-  profit      Float
-  createdAt   DateTime   @default(now())
-  cashierName String     // Fixed: Now storing the string name instead of an ID relation
-  items       SaleItem[]
+  id            Int        @id @default(autoincrement())
+  subtotal      Float      @default(0)
+  discount      Float      @default(0)
+  total         Float
+  profit        Float
+  paymentMethod String     @default("CASH")
+  createdAt     DateTime   @default(now())
+  cashierName   String
+  items         SaleItem[]
+
+  @@index([createdAt])
 }
 
 model SaleItem {
@@ -72,6 +78,7 @@ model SaleItem {
   productId   Int
   quantity    Int
   price       Decimal
+  costPrice   Decimal @default(0)
   stockSource String
   sale        Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
   product     Product @relation(fields: [productId], references: [id])
@@ -82,7 +89,7 @@ model User {
   email     String   @unique
   password  String
   name      String?
-  role      String   @default("ADMIN")
+  role      String   @default("CASHIER") // ADMIN | MANAGER | CASHIER
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   Order     Order[]

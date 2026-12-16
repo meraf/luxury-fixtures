@@ -114,7 +114,7 @@ export default function Home() {
   return (
     <div className="w-full">
       {/* Hero */}
-      <section className="relative isolate grid h-[100svh] min-h-[540px] max-h-[920px] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-[#0a0a0a] pt-[4.5rem] text-[#f6efe3]">
+      <section className="relative isolate grid h-[min(100svh,700px)] min-h-[540px] grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-[#0a0a0a] pt-[4.5rem] text-[#f6efe3]">
         <div aria-hidden className="absolute inset-0 -z-10 transition-[background] duration-300" style={{ background: `radial-gradient(65% 60% at 50% 36%, rgba(255,214,150,${0.04 + d * 0.36}), transparent 72%)` }} />
         <div className="relative min-h-0 px-6"><Chandelier d={d} /></div>
         <div className="mx-auto w-full max-w-[90rem] px-6 pb-6 sm:px-12 sm:pb-8">

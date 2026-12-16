@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { showcase, type Piece } from "../../lib/showcase";
+import { showcase, type Piece } from "@/lib/showcase";
 
-// Uses /api/products when it returns usable data, otherwise the built-in collection.
+const etb = (n: number | string | undefined) => (n || n === 0 ? `ETB ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 })}` : "");
+
+// Reads the public /api/catalog (selling price only). Falls back to the built-in collection if the shop has no products yet.
 function normalize(r: any, i: number): Piece {
   return {
     id: String(r.id ?? i),
@@ -17,7 +19,7 @@ function normalize(r: any, i: number): Piece {
 }
 
 export default function CatalogPage() {
-  const [items, setItems] = useState<Piece[]>(showcase);
+  const [items, setItems] = useState<Piece[]>([]);
   const [loading, setLoading] = useState(true);
   const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
@@ -29,13 +31,13 @@ export default function CatalogPage() {
     const c = new URLSearchParams(window.location.search).get("cat");
     if (c) setCat(c);
     let live = true;
-    fetch("/api/products")
+    fetch("/api/catalog", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j) => {
         const rows = Array.isArray(j) ? j : j?.products;
-        if (live && Array.isArray(rows) && rows.length) setItems(rows.map(normalize));
+        if (live) setItems(Array.isArray(rows) && rows.length ? rows.map(normalize) : showcase);
       })
-      .catch(() => {})
+      .catch(() => live && setItems(showcase))
       .finally(() => live && setLoading(false));
     return () => { live = false; };
   }, []);
@@ -93,7 +95,7 @@ export default function CatalogPage() {
                     </div>
                     <div className="mt-5 flex items-baseline justify-between gap-4">
                       <h2 className="f-display text-3xl font-light">{p.name}</h2>
-                      <span className="shrink-0 text-xs uppercase tracking-[0.18em] text-[#141414]/45">{p.price ? Number(p.price).toLocaleString() || String(p.price) : ""}</span>
+                      <span className="shrink-0 text-xs uppercase tracking-[0.18em] text-[#141414]/45">{etb(p.price)}</span>
                     </div>
                     <p className="mt-1 text-sm font-light text-[#141414]/55">{p.category}</p>
                   </button>
@@ -125,6 +127,7 @@ export default function CatalogPage() {
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-[#8a6a35]">{open.category}</p>
                 <h2 className="f-display mt-3 text-5xl font-light leading-tight sm:text-6xl">{open.name}</h2>
+                {open.price ? <p className="f-display mt-4 text-3xl text-[#8a6a35]">{etb(open.price)}</p> : null}
                 <p className="mt-5 text-base font-light leading-8 text-[#141414]/70">{open.desc || "Ask us for sizing, materials and finish options."}</p>
               </div>
               <div className="flex flex-wrap gap-3">

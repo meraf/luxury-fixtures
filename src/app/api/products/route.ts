@@ -1,51 +1,77 @@
-import { NextResponse } from 'next/server';
-import { PrismaClient, Product } from '@prisma/client';
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { randomUUID } from "node:crypto";
+import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth";
+import { fail, parse } from "@/lib/http";
 
-const prisma = new PrismaClient();
+export const dynamic = "force-dynamic";
 
-// Add this to handle the GET requests that are currently failing
 export async function GET() {
-  try {
-    const products = await prisma.product.findMany();
-    // Ensure data is sent as plain numbers to avoid the toFixed() crash
-    const sanitizedProducts = products.map(p => ({
-      ...p,
-      costPrice: Number(p.costPrice),
-      sellingPrice: Number(p.sellingPrice)
-    }));
-    return NextResponse.json(sanitizedProducts);
-  } catch (error) {
-    console.error("Fetch Error:", error);
-    return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
-  }
+  const g = await requireRole("ADMIN", "MANAGER", "CASHIER");
+  if ("error" in g) return g.error;
+  const canSeeCost = g.session.role !== "CASHIER";
+  const rows = await prisma.product.findMany({
+    orderBy: { id: "desc" },
+    include: { category: { select: { id: true, name: true } } },
+  });
+  return NextResponse.json(
+    rows.map((p) => ({
+      id: p.id,
+      sku: p.sku,
+      name: p.name,
+      description: p.description,
+      image: p.image,
+      status: p.status,
+      sellingPrice: Number(p.sellingPrice),
+      ...(canSeeCost ? { costPrice: Number(p.costPrice) } : {}),
+      shopStock: p.shopStock,
+      warehouseStock: p.warehouseStock,
+      lowStockThreshold: p.lowStockThreshold,
+      category: p.category,
+    })),
+  );
 }
 
+const Create = z.object({
+  name: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(1000).optional(),
+  categoryId: z.number().int().positive(),
+  costPrice: z.number().min(0).max(1e9),
+  sellingPrice: z.number().positive().max(1e9),
+  quantity: z.number().int().min(0).max(100000),
+  location: z.enum(["SHOP", "WAREHOUSE"]),
+  image: z.string().url().max(500).refine((u) => u.startsWith("https://"), "Image must be an https URL"),
+  lowStockThreshold: z.number().int().min(0).max(10000).default(3),
+});
+
 export async function POST(req: Request) {
-  try {
-    const cart = await req.json() as { product: Product, quantity: number, stockSource: 'SHOP' | 'WAREHOUSE' }[];
+  const g = await requireRole("ADMIN", "MANAGER");
+  if ("error" in g) return g.error;
+  const p = await parse(req, Create);
+  if ("error" in p) return p.error;
+  const d = p.data;
+  if (d.sellingPrice < d.costPrice) return fail("Selling price is below cost price.");
+  const cat = await prisma.category.findUnique({ where: { id: d.categoryId } });
+  if (!cat) return fail("Unknown category.");
 
-    await prisma.$transaction(
-      cart.map((item) => {
-        const productId = Number(item.product.id);
-        const quantity = Number(item.quantity);
-
-        if (item.stockSource === 'SHOP') {
-          return prisma.product.update({
-            where: { id: productId },
-            data: { shopStock: { decrement: quantity } }
-          });
-        } else {
-          return prisma.product.update({
-            where: { id: productId },
-            data: { warehouseStock: { decrement: quantity } }
-          });
-        }
-      })
-    );
-    
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("Prisma Transaction Error:", error);
-    return NextResponse.json({ error: 'Database update failed' }, { status: 500 });
-  }
+  const product = await prisma.$transaction(async (tx) => {
+    const created = await tx.product.create({
+      data: {
+        sku: `TMP-${randomUUID()}`,
+        name: d.name,
+        description: d.description || null,
+        image: d.image,
+        costPrice: d.costPrice,
+        sellingPrice: d.sellingPrice,
+        shopStock: d.location === "SHOP" ? d.quantity : 0,
+        warehouseStock: d.location === "WAREHOUSE" ? d.quantity : 0,
+        lowStockThreshold: d.lowStockThreshold,
+        categoryId: d.categoryId,
+      },
+    });
+    // Short label to write on the package: LF-00042
+    return tx.product.update({ where: { id: created.id }, data: { sku: `LF-${String(created.id).padStart(5, "0")}` } });
+  });
+  return NextResponse.json({ id: product.id, sku: product.sku, name: product.name }, { status: 201 });
 }

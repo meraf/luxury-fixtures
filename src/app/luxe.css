@@ -30,3 +30,19 @@
 html{scroll-behavior:smooth}
 ::selection{background:#c9a66b;color:#0a0a0a}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---------- Staff console ---------- */
+.pos-panel{background:#0f0f0e;border:1px solid rgba(201,166,107,.2)}
+.pos-input{width:100%;background:#0a0a0a;border:1px solid rgba(201,166,107,.28);color:#f6efe3;padding:.7rem .85rem;font-size:15px;font-weight:300;min-height:44px}
+.pos-input:focus-visible{outline:2px solid #c9a66b;outline-offset:2px}
+.pos-label{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(246,239,227,.5)}
+.pos-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.6rem 1.25rem;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;border:1px solid rgba(201,166,107,.45);color:#ecd9a8;transition:all .25s ease;cursor:pointer}
+.pos-btn:hover:not(:disabled){background:#c9a66b;color:#0a0a0a}
+.pos-btn:disabled{opacity:.45;cursor:not-allowed}
+.pos-btn-gold{background:linear-gradient(180deg,#efdcaa,#c9a66b);color:#0a0a0a;border-color:transparent}
+.pos-btn-gold:hover:not(:disabled){filter:brightness(1.1);background:linear-gradient(180deg,#efdcaa,#c9a66b)}
+.pos-btn-danger{border-color:rgba(231,150,130,.5);color:#e7b4a6}
+.pos-btn-danger:hover:not(:disabled){background:#e7b4a6;color:#0a0a0a}
+.pos-num{font-variant-numeric:tabular-nums}
+.pos-focus:focus-visible{outline:2px solid #c9a66b;outline-offset:2px}
+@media print{body *{visibility:hidden}.receipt,.receipt *{visibility:visible}.receipt{position:absolute;inset:0;background:#fff!important;color:#000!important}}

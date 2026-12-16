@@ -1,104 +1,36 @@
-import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { ROLES, hashPassword, requireRole } from "@/lib/auth";
+import { fail, parse } from "@/lib/http";
 
-// Prevent multiple instances of Prisma Client in development
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
-const prisma = globalForPrisma.prisma || new PrismaClient();
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+export const dynamic = "force-dynamic";
 
-// --- GET: Fetch all staff members ---
+const safe = { id: true, email: true, name: true, role: true, createdAt: true } as const; // never the password
+
 export async function GET() {
-  try {
-    const users = await prisma.user.findMany({
-      orderBy: {
-        id: 'asc',
-      },
-    });
-    return NextResponse.json(users);
-  } catch (error) {
-    console.error('Error fetching users:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch staff members.' },
-      { status: 500 }
-    );
-  }
+  const g = await requireRole("ADMIN");
+  if ("error" in g) return g.error;
+  return NextResponse.json(await prisma.user.findMany({ orderBy: { id: "asc" }, select: safe }));
 }
 
-// --- POST: Add a new staff member ---
-export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const { name, email, role, password } = body;
 
-    // Basic validation
-    if (!name || !email) {
-      return NextResponse.json(
-        { error: 'Name and email are required fields.' },
-        { status: 400 }
-      );
-    }
 
-    // Create entry in database matching required schema fields
-    const newUser = await prisma.user.create({
-      data: {
-        name,
-        email,
-        role: role || 'CASHIER',
-        // Fallback placeholder handles your schema's required password requirement
-        password: password || 'WelcomeLuxury123!', 
-      },
-    });
-
-    return NextResponse.json(newUser, { status: 201 });
-  } catch (error: any) {
-    console.error('Database write error:', error);
-
-    // Handle Prisma unique constraint violation (e.g., duplicate email)
-    if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'A user with this email already exists.' },
-        { status: 400 }
-      );
-    }
-
-    return NextResponse.json(
-      { error: 'Failed to record internal database entry.' },
-      { status: 500 }
-    );
-  }
-}
-
-// --- DELETE: Remove a staff member ---
-export async function DELETE(request: Request) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const idString = searchParams.get('id');
-
-    if (!idString) {
-      return NextResponse.json(
-        { error: 'User ID parameter is missing.' },
-        { status: 400 }
-      );
-    }
-
-    const id = parseInt(idString, 10);
-    if (isNaN(id)) {
-      return NextResponse.json(
-        { error: 'Invalid User ID format.' },
-        { status: 400 }
-      );
-    }
-
-    await prisma.user.delete({
-      where: { id },
-    });
-
-    return NextResponse.json({ message: 'User deleted successfully.' });
-  } catch (error) {
-    console.error('Database delete error:', error);
-    return NextResponse.json(
-      { error: 'Could not remove database entry.' },
-      { status: 500 }
-    );
-  }
+export async function POST(req: Request) {
+  const g = await requireRole("ADMIN");
+  if ("error" in g) return g.error;
+  const p = await parse(req, z.object({
+    email: z.string().trim().toLowerCase().email().max(200),
+    name: z.string().trim().min(1).max(100),
+    role: z.enum(ROLES),
+    password: z.string().min(8, "Use at least 8 characters").max(200),
+  }));
+  if ("error" in p) return p.error;
+  const exists = await prisma.user.findFirst({ where: { email: { equals: p.data.email, mode: "insensitive" } } });
+  if (exists) return fail("A user with that email already exists.", 409);
+  const u = await prisma.user.create({
+    data: { email: p.data.email, name: p.data.name, role: p.data.role, password: await hashPassword(p.data.password) },
+    select: safe,
+  });
+  return NextResponse.json(u, { status: 201 });
 }
