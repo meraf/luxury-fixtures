@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const [products, categories] = await Promise.all([
     prisma.product.findMany({
-      where: { status: "ACTIVE" },
+      where: { status: "ACTIVE", showOnWebsite: true },
       orderBy: { id: "desc" },
       select: {
         id: true,
@@ -20,7 +20,7 @@ export async function GET() {
         category: { select: { id: true, name: true } },
       },
     }),
-    prisma.category.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.category.findMany({ where: { products: { some: { status: "ACTIVE", showOnWebsite: true } } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   return NextResponse.json({
     categories,

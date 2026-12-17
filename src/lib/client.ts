@@ -31,6 +31,7 @@ export type StaffProduct = {
   shopStock: number;
   warehouseStock: number;
   lowStockThreshold: number;
+  showOnWebsite: boolean;
   category: { id: number; name: string };
 };
 export type Category = { id: number; name: string };

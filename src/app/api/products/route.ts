@@ -3,6 +3,7 @@ import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
 import { fail, parse } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ export async function GET() {
       shopStock: p.shopStock,
       warehouseStock: p.warehouseStock,
       lowStockThreshold: p.lowStockThreshold,
+      showOnWebsite: p.showOnWebsite,
       category: p.category,
     })),
   );
@@ -43,6 +45,7 @@ const Create = z.object({
   location: z.enum(["SHOP", "WAREHOUSE"]),
   image: z.string().url().max(500).refine((u) => u.startsWith("https://"), "Image must be an https URL"),
   lowStockThreshold: z.number().int().min(0).max(10000).default(3),
+  showOnWebsite: z.boolean().default(true),
 });
 
 export async function POST(req: Request) {
@@ -67,11 +70,13 @@ export async function POST(req: Request) {
         shopStock: d.location === "SHOP" ? d.quantity : 0,
         warehouseStock: d.location === "WAREHOUSE" ? d.quantity : 0,
         lowStockThreshold: d.lowStockThreshold,
+        showOnWebsite: d.showOnWebsite,
         categoryId: d.categoryId,
       },
     });
     // Short label to write on the package: LF-00042
     return tx.product.update({ where: { id: created.id }, data: { sku: `LF-${String(created.id).padStart(5, "0")}` } });
   });
+  revalidatePath("/", "layout");
   return NextResponse.json({ id: product.id, sku: product.sku, name: product.name }, { status: 201 });
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, LogOut, ShoppingBag, Store, Warehouse } from "lucide-react";
+import { BarChart3, Globe, LogOut, ShoppingBag, Store, Warehouse } from "lucide-react";
 import type { Role } from "@/lib/client";
 
 const NAV = [
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/pos/stock", label: "Shop stock", icon: Store, roles: ["ADMIN", "MANAGER"] },
   { href: "/pos/warehouse", label: "Warehouse", icon: Warehouse, roles: ["ADMIN", "MANAGER"] },
   { href: "/pos/dashboard", label: "Dashboard", icon: BarChart3, roles: ["ADMIN", "MANAGER"] },
+  { href: "/pos/website", label: "Website", icon: Globe, roles: ["ADMIN", "MANAGER"] },
 ] as const;
 
 export default function PosShell({ user, children }: { user: { name: string; role: Role }; children: React.ReactNode }) {

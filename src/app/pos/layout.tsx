@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import "./pos.css";
 import PosShell from "@/components/pos/PosShell";
 
 export const dynamic = "force-dynamic";

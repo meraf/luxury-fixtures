@@ -1,74 +1,9 @@
-"use client";
+import ContactClient from "@/components/contact/ContactClient";
+import { getSiteData } from "@/lib/site-data";
 
-import { useEffect, useState } from "react";
-import LocationMap from "@/components/LocationMap";
-import { SITE } from "@/lib/site";
+export const revalidate = 60;
+export const metadata = { title: "Contact | Luxury Fixtures" };
 
-const topics = ["Light fixtures", "Bathroom appliances", "Kitchen appliances", "Installation and site survey", "Something else"];
-const field = "lf-focus mt-1 w-full border-b border-[#141414]/30 bg-transparent py-3 text-[17px] font-light placeholder:text-[#141414]/35";
-
-export default function Contact() {
-  const [topic, setTopic] = useState(topics[0]);
-  const [item, setItem] = useState("");
-  const [sent, setSent] = useState(false);
-
-  useEffect(() => {
-    const i = new URLSearchParams(window.location.search).get("item");
-    if (i) setItem(i);
-  }, []);
-
-  function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const body = `Name: ${f.get("name")}\nPhone: ${f.get("phone")}\nInterested in: ${topic}${item ? ` (${item})` : ""}\n\n${f.get("message")}`;
-    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Enquiry: " + (item || topic))}&body=${encodeURIComponent(body)}`;
-    setSent(true);
-  }
-
-  return (
-    <div>
-      <section className="relative isolate overflow-hidden bg-[#0a0a0a] px-6 pb-24 pt-44 text-[#f6efe3] sm:px-12">
-        <div aria-hidden className="absolute inset-0 -z-10" style={{ background: "radial-gradient(50% 90% at 20% 0%, rgba(255,214,150,.28), transparent 70%)" }} />
-        <div className="mx-auto grid max-w-[90rem] gap-10 lg:grid-cols-12">
-          <h1 className="f-display lf-rise text-6xl font-light leading-[1.02] sm:text-8xl lg:col-span-7">Let’s talk <span className="gold-text italic">light.</span></h1>
-          <p className="max-w-md self-end text-base font-light leading-8 text-[#f6efe3]/70 lg:col-span-5">Tell us about the room and what you have in mind. We’ll come back with sizing, materials and a time for a site survey.</p>
-        </div>
-      </section>
-
-      <section className="px-6 py-24 sm:px-12 lg:py-32">
-        <div className="mx-auto grid max-w-[90rem] gap-20 lg:grid-cols-12">
-          <dl className="space-y-10 lg:col-span-4">
-            <div><dt className="text-xs uppercase tracking-[0.22em] text-[#8a6a35]">Visit</dt><dd className="f-display mt-2 text-3xl font-light">Dukem Condominium,<br />Bishoftu, Ethiopia</dd></div>
-            <div><dt className="text-xs uppercase tracking-[0.22em] text-[#8a6a35]">Call</dt><dd className="f-display mt-2 text-3xl font-light"><a href={`tel:${SITE.phoneHref}`} className="lf-focus hover:text-[#8a6a35]">{SITE.phoneDisplay}</a></dd></div>
-            <div><dt className="text-xs uppercase tracking-[0.22em] text-[#8a6a35]">Write</dt><dd className="f-display mt-2 break-all text-3xl font-light"><a href={`mailto:${SITE.email}`} className="lf-focus hover:text-[#8a6a35]">{SITE.email}</a></dd></div>
-          </dl>
-
-          <div className="lg:col-span-8">
-            {sent ? (
-              <div className="lf-fade border border-[#c9a66b] p-10 sm:p-14">
-                <h2 className="f-display text-5xl font-light">Your email is ready.</h2>
-                <p className="mt-5 max-w-md text-base font-light leading-8 text-[#141414]/70">Your mail app should have opened with your message filled in. Press send there and we’ll reply soon. Nothing opened? Write to {SITE.email}.</p>
-                <button onClick={() => setSent(false)} className="btn btn-ink lf-focus mt-8">Edit message</button>
-              </div>
-            ) : (
-              <form onSubmit={submit} className="space-y-9">
-                <div className="grid gap-9 sm:grid-cols-2">
-                  <label className="block text-sm text-[#141414]/60">Your name<input name="name" required autoComplete="name" className={field} /></label>
-                  <label className="block text-sm text-[#141414]/60">Phone<input name="phone" type="tel" autoComplete="tel" className={field} /></label>
-                </div>
-                <fieldset>
-                  <legend className="mb-4 text-sm text-[#141414]/60">I’m interested in</legend>
-                  <div className="flex flex-wrap gap-2">{topics.map((t) => (<button type="button" key={t} aria-pressed={topic === t} onClick={() => setTopic(t)} className="chip lf-focus">{t}</button>))}</div>
-                </fieldset>
-                {item && <p className="text-sm text-[#8a6a35]">About: {item}</p>}
-                <label className="block text-sm text-[#141414]/60">Your message<textarea name="message" required rows={5} placeholder="Room size, ceiling height, style, timing…" className={`${field} resize-y`} /></label>
-                <button type="submit" className="btn btn-gold lf-focus">Send message</button>
-              </form>
-            )}
-          </div>
-        </div>
-        </section>
-      <LocationMap />
-    </div>
-  );
+export default async function Contact() {
+  return <ContactClient d={await getSiteData()} />;
 }

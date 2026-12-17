@@ -5,8 +5,11 @@ Public showroom site plus staff POS/admin. Next.js 16, React 19, Tailwind 4, Pri
 ## Setup
 1. Copy `.env.example` to `.env` and fill it in (also set the same variables on Vercel).
 2. `npm install`
-3. `npx prisma migrate deploy` (applies `20261216000000_pos_hardening`: low-stock threshold, discount, payment method, cost snapshot).
+3. Deploys run `scripts/bootstrap.mjs` (migrations plus optional first admin from `BOOTSTRAP_ADMIN_*`). Remove those variables after the first deploy.
 4. `npm run dev`
+
+## Website content
+Everything the public site shows is read from the database (`SiteSetting`, `ContentItem` and products marked `showOnWebsite`). Staff edit it at `/pos/website`: change any heading or text, switch sections, items and products on or off, reorder items. Pages refresh within a minute (or at once after a save). What can be edited is described in `src/lib/site-config.ts`.
 
 ## Security model
 - Passwords are bcrypt hashed. Existing plain-text passwords are upgraded automatically at the user's next login.
@@ -16,4 +19,4 @@ Public showroom site plus staff POS/admin. Next.js 16, React 19, Tailwind 4, Pri
 - Login is rate limited in memory per server instance (best effort on serverless).
 
 ## Contact details
-Edit `src/lib/site.ts`. The phone and email there were carried over from the previous code and look like placeholders. Replace them with the shop's real ones.
+Edit them in the staff console under Website > General > Contact details.

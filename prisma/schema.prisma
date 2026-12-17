@@ -28,6 +28,7 @@ model Product {
   shopStock      Int         @default(0)
   status         String      @default("ACTIVE")
   lowStockThreshold Int      @default(3)
+  showOnWebsite  Boolean     @default(true)
   categoryId     Int
   category       Category    @relation(fields: [categoryId], references: [id])
   orderItems     OrderItem[]
@@ -94,4 +95,28 @@ model User {
   updatedAt DateTime @updatedAt
   Order     Order[]
   // Fixed: Removed the Sales[] array since the Sale model no longer strictly links to the User ID
+}
+
+// Editable website content. Settings are single values (phone, headings, show/hide switches).
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// Repeating website content (FAQ entries, rooms, services, timeline steps...) grouped by section.
+model ContentItem {
+  id        Int      @id @default(autoincrement())
+  section   String
+  title     String
+  body      String?
+  image     String?
+  extra     String?
+  link      String?
+  sortOrder Int      @default(0)
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([section, sortOrder])
 }

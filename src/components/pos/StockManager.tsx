@@ -102,7 +102,7 @@ export default function StockManager({ location }: { location: Loc }) {
                   {p.image ? <img src={p.image} alt="" loading="lazy" className="h-16 w-16 shrink-0 object-cover" /> : <div className="h-16 w-16 shrink-0 bg-[#1a1a18]" />}
                   <div className="min-w-0">
                     <p className="truncate font-light">{p.name}</p>
-                    <p className="text-xs text-[#f6efe3]/45"><span className="pos-num tracking-wider text-[#c9a66b]">{p.sku}</span> · {p.category.name}{p.status !== "ACTIVE" ? " · archived" : ""}</p>
+                    <p className="text-xs text-[#f6efe3]/45"><span className="pos-num tracking-wider text-[#c9a66b]">{p.sku}</span> · {p.category.name}{p.status !== "ACTIVE" ? " · archived" : ""}{p.showOnWebsite ? "" : " · hidden from website"}</p>
                   </div>
                 </div>
                 <dl className="pos-num grid grid-cols-3 gap-x-6 text-sm sm:text-right">
@@ -158,13 +158,13 @@ function QtyModal({ title, cta, max, hint, onClose, onSubmit }: { title: string;
 function EditProduct({ p, onClose, onSaved }: { p: StaffProduct; onClose: () => void; onSaved: () => void }) {
   const [price, setPrice] = useState(String(p.sellingPrice)); const [cost, setCost] = useState(String(p.costPrice ?? ""));
   const [thr, setThr] = useState(String(p.lowStockThreshold)); const [name, setName] = useState(p.name);
-  const [archived, setArchived] = useState(p.status !== "ACTIVE"); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
+  const [archived, setArchived] = useState(p.status !== "ACTIVE"); const [web, setWeb] = useState(p.showOnWebsite); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   return (
     <Modal title="Edit product" onClose={onClose}>
       <form className="mt-6 space-y-5" onSubmit={async (e) => {
         e.preventDefault(); setBusy(true); setErr("");
         try {
-          await api(`/api/products/${p.id}`, { method: "PATCH", json: { name, sellingPrice: Number(price), ...(cost !== "" ? { costPrice: Number(cost) } : {}), lowStockThreshold: Number(thr), status: archived ? "ARCHIVED" : "ACTIVE" } });
+          await api(`/api/products/${p.id}`, { method: "PATCH", json: { name, sellingPrice: Number(price), ...(cost !== "" ? { costPrice: Number(cost) } : {}), lowStockThreshold: Number(thr), status: archived ? "ARCHIVED" : "ACTIVE", showOnWebsite: web } });
           onSaved();
         } catch (x) { setErr((x as Error).message); setBusy(false); }
       }}>
@@ -174,6 +174,7 @@ function EditProduct({ p, onClose, onSaved }: { p: StaffProduct; onClose: () => 
           <div><label htmlFor="ec" className="pos-label">Cost price (ETB)</label><input id="ec" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} className="pos-input mt-1" /></div>
         </div>
         <div><label htmlFor="et" className="pos-label">Low-stock alert at or below</label><input id="et" inputMode="numeric" value={thr} onChange={(e) => setThr(e.target.value.replace(/\D/g, ""))} className="pos-input mt-1" /></div>
+        <label className="flex items-center gap-3 text-sm font-light"><input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} className="h-5 w-5 accent-[#c9a66b]" /> Show on the website</label>
         <label className="flex items-center gap-3 text-sm font-light"><input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} className="h-5 w-5 accent-[#c9a66b]" /> Archive (hide from the shop and the website)</label>
         {err && <p role="alert" className="text-sm text-[#e7b4a6]">{err}</p>}
         <button disabled={busy} className="pos-btn pos-btn-gold w-full">{busy ? "Saving…" : "Save changes"}</button>
@@ -184,6 +185,7 @@ function EditProduct({ p, onClose, onSaved }: { p: StaffProduct; onClose: () => 
 
 function AddProduct({ location, cats, onClose, onDone, onCatAdded }: { location: Loc; cats: Category[]; onClose: () => void; onDone: (sku: string, name: string) => void; onCatAdded: (c: Category) => void }) {
   const [f, setF] = useState({ name: "", description: "", categoryId: cats[0]?.id ?? 0, cost: "", price: "", qty: "1", thr: "3" });
+  const [web, setWeb] = useState(true);
   const [file, setFile] = useState<File | null>(null); const [preview, setPreview] = useState("");
   const [newCat, setNewCat] = useState(""); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   const set = (k: keyof typeof f, v: string | number) => setF((x) => ({ ...x, [k]: v }));
@@ -200,7 +202,7 @@ function AddProduct({ location, cats, onClose, onDone, onCatAdded }: { location:
     setBusy(true);
     try {
       const image = await uploadImage(file);
-      const r = await api<{ sku: string; name: string }>("/api/products", { method: "POST", json: { name: f.name, description: f.description || undefined, categoryId: Number(f.categoryId), costPrice: Number(f.cost), sellingPrice: Number(f.price), quantity: Number(f.qty), location, image, lowStockThreshold: Number(f.thr) } });
+      const r = await api<{ sku: string; name: string }>("/api/products", { method: "POST", json: { name: f.name, description: f.description || undefined, categoryId: Number(f.categoryId), costPrice: Number(f.cost), sellingPrice: Number(f.price), quantity: Number(f.qty), location, image, lowStockThreshold: Number(f.thr), showOnWebsite: web } });
       onDone(r.sku, r.name);
     } catch (x) { setErr((x as Error).message); setBusy(false); }
   }
@@ -220,6 +222,7 @@ function AddProduct({ location, cats, onClose, onDone, onCatAdded }: { location:
           <div><label htmlFor="at" className="pos-label">Low-stock alert at</label><input id="at" inputMode="numeric" value={f.thr} onChange={(e) => set("thr", e.target.value.replace(/\D/g, ""))} className="pos-input mt-1" /></div>
         </div>
         <div><label htmlFor="ad" className="pos-label">Description (optional)</label><textarea id="ad" rows={2} value={f.description} onChange={(e) => set("description", e.target.value)} className="pos-input mt-1" /></div>
+        <label className="flex items-center gap-3 text-sm font-light"><input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} className="h-5 w-5 accent-[#c9a66b]" /> Show on the website</label>
         <div>
           <span className="pos-label">Photo</span>
           <label className="pos-focus mt-1 flex min-h-[7rem] cursor-pointer items-center justify-center gap-3 border border-dashed border-[#c9a66b]/50 text-sm font-light text-[#ecd9a8] focus-within:outline focus-within:outline-2 focus-within:outline-[#c9a66b]">

@@ -1,19 +1,41 @@
--- Product: per-product low-stock alert threshold
-ALTER TABLE "Product" ADD COLUMN "lowStockThreshold" INTEGER NOT NULL DEFAULT 3;
+-- Idempotent on purpose: safe on a fresh database and on one that already has these tables or columns.
 
--- Sale: store subtotal, discount and payment method
-ALTER TABLE "Sale" ADD COLUMN "subtotal" DOUBLE PRECISION NOT NULL DEFAULT 0,
-ADD COLUMN "discount" DOUBLE PRECISION NOT NULL DEFAULT 0,
-ADD COLUMN "paymentMethod" TEXT NOT NULL DEFAULT 'CASH';
+CREATE TABLE IF NOT EXISTS "Sale" (
+    "id" SERIAL NOT NULL,
+    "subtotal" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "discount" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "total" DOUBLE PRECISION NOT NULL,
+    "profit" DOUBLE PRECISION NOT NULL,
+    "paymentMethod" TEXT NOT NULL DEFAULT 'CASH',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "cashierName" TEXT NOT NULL,
+    CONSTRAINT "Sale_pkey" PRIMARY KEY ("id")
+);
 
--- SaleItem: snapshot of cost at time of sale so historic profit never changes
-ALTER TABLE "SaleItem" ADD COLUMN "costPrice" DECIMAL(65,30) NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS "SaleItem" (
+    "id" SERIAL NOT NULL,
+    "saleId" INTEGER NOT NULL,
+    "productId" INTEGER NOT NULL,
+    "quantity" INTEGER NOT NULL,
+    "price" DECIMAL(65,30) NOT NULL,
+    "costPrice" DECIMAL(65,30) NOT NULL DEFAULT 0,
+    "stockSource" TEXT NOT NULL,
+    CONSTRAINT "SaleItem_pkey" PRIMARY KEY ("id")
+);
 
--- Existing rows: assume subtotal equals total (no discount existed before)
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "lowStockThreshold" INTEGER NOT NULL DEFAULT 3;
+ALTER TABLE "Sale" ADD COLUMN IF NOT EXISTS "subtotal" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "Sale" ADD COLUMN IF NOT EXISTS "discount" DOUBLE PRECISION NOT NULL DEFAULT 0;
+ALTER TABLE "Sale" ADD COLUMN IF NOT EXISTS "paymentMethod" TEXT NOT NULL DEFAULT 'CASH';
+ALTER TABLE "SaleItem" ADD COLUMN IF NOT EXISTS "costPrice" DECIMAL(65,30) NOT NULL DEFAULT 0;
+
 UPDATE "Sale" SET "subtotal" = "total" WHERE "subtotal" = 0;
 
--- Reporting index
-CREATE INDEX "Sale_createdAt_idx" ON "Sale"("createdAt");
+CREATE INDEX IF NOT EXISTS "Sale_createdAt_idx" ON "Sale"("createdAt");
 
--- New users default to the least-privileged role
+ALTER TABLE "SaleItem" DROP CONSTRAINT IF EXISTS "SaleItem_saleId_fkey";
+ALTER TABLE "SaleItem" ADD CONSTRAINT "SaleItem_saleId_fkey" FOREIGN KEY ("saleId") REFERENCES "Sale"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SaleItem" DROP CONSTRAINT IF EXISTS "SaleItem_productId_fkey";
+ALTER TABLE "SaleItem" ADD CONSTRAINT "SaleItem_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE "User" ALTER COLUMN "role" SET DEFAULT 'CASHIER';

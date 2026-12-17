@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { showcase, type Piece } from "@/lib/showcase";
+type Piece = { id: string; name: string; desc: string; image: string; category: string; price?: number };
 
 const etb = (n: number | string | undefined) => (n || n === 0 ? `ETB ${Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 })}` : "");
 
-// Reads the public /api/catalog (selling price only). Falls back to the built-in collection if the shop has no products yet.
+// Reads the public /api/catalog: only products marked "show on website", selling price only.
 function normalize(r: any, i: number): Piece {
   return {
     id: String(r.id ?? i),
@@ -21,6 +21,7 @@ function normalize(r: any, i: number): Piece {
 export default function CatalogPage() {
   const [items, setItems] = useState<Piece[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("az");
@@ -35,9 +36,9 @@ export default function CatalogPage() {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j) => {
         const rows = Array.isArray(j) ? j : j?.products;
-        if (live) setItems(Array.isArray(rows) && rows.length ? rows.map(normalize) : showcase);
+        if (live) setItems(Array.isArray(rows) ? rows.map(normalize) : []);
       })
-      .catch(() => live && setItems(showcase))
+      .catch(() => live && setFailed(true))
       .finally(() => live && setLoading(false));
     return () => { live = false; };
   }, []);
@@ -59,9 +60,9 @@ export default function CatalogPage() {
   const savedNames = items.filter((i) => saved.includes(i.id)).map((i) => i.name);
 
   return (
-    <div className="min-h-screen px-6 pb-36 pt-36 sm:px-12">
+    <div className="min-h-screen px-5 pb-36 pt-28 sm:px-12 sm:pt-36">
       <div className="mx-auto max-w-[90rem]">
-        <h1 className="f-display lf-rise text-7xl font-light leading-none sm:text-9xl">The <span className="italic text-[#8a6a35]">catalog</span></h1>
+        <h1 className="f-display lf-rise text-6xl font-light leading-none sm:text-9xl">The <span className="italic text-[#8a6a35]">catalog</span></h1>
         <p className="mt-6 max-w-lg text-base font-light leading-8 text-[#141414]/70">Every light, basin, shower and cooker we supply. Filter by room, save your favourites, and enquire about them all in one message.</p>
 
         <div className="mt-14 flex flex-col gap-5 border-y border-[#141414]/15 py-6 lg:flex-row lg:items-center lg:justify-between">
@@ -79,6 +80,11 @@ export default function CatalogPage() {
 
         {loading ? (
           <p className="py-28 text-center font-light text-[#141414]/50">Loading the collection…</p>
+        ) : items.length === 0 ? (
+          <div className="py-28 text-center">
+            <p className="f-display text-4xl font-light sm:text-5xl">{failed ? "We couldn’t load the collection." : "New pieces are arriving soon."}</p>
+            <Link href="/contact" className="btn btn-ink lf-focus mt-8">Talk to us</Link>
+          </div>
         ) : shown.length === 0 ? (
           <div className="py-28 text-center">
             <p className="f-display text-5xl font-light">Nothing matches that.</p>

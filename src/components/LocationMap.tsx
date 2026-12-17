@@ -1,18 +1,19 @@
-import { SITE } from "@/lib/site";
+import { directionsUrl, mapEmbedUrl } from "@/lib/site-config";
 
-// Full-colour, borderless, flush with whatever surrounds it. No frame, filter or overlay.
-export default function LocationMap() {
+// Full colour, borderless, no overlay. Fills the height of whatever column it is placed in.
+export default function LocationMap({ lat, lng }: { lat: string; lng: string }) {
+  if (!lat || !lng) return null;
   return (
-    <div>
+    <div className="flex h-full flex-col bg-[#050505]">
       <iframe
         title="Luxury Fixtures location map"
-        src={SITE.mapEmbed}
+        src={mapEmbedUrl(lat, lng)}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
-        className="block h-80 w-full border-0 sm:h-[24rem]"
+        className="block min-h-[20rem] w-full flex-1 border-0 sm:min-h-[26rem]"
       />
-      <div className="bg-[#050505] px-6 py-4 sm:px-12">
-        <a href={SITE.directions} target="_blank" rel="noopener noreferrer" className="lf-focus text-[11px] uppercase tracking-[0.22em] text-[#c9a66b] hover:text-[#ecd9a8]">
+      <div className="px-6 py-4 sm:px-8">
+        <a href={directionsUrl(lat, lng)} target="_blank" rel="noopener noreferrer" className="lf-focus inline-block py-2 text-[11px] uppercase tracking-[0.22em] text-[#c9a66b] hover:text-[#ecd9a8]">
           Get directions
         </a>
       </div>
