@@ -11,6 +11,8 @@ const Patch = z
   .object({
     name: z.string().trim().min(2).max(120),
     description: z.string().trim().max(1000).nullable(),
+    descriptionAm: z.string().trim().max(1000).nullable(),
+    descriptionOm: z.string().trim().max(1000).nullable(),
     sellingPrice: z.number().positive().max(1e9),
     costPrice: z.number().min(0).max(1e9),
     lowStockThreshold: z.number().int().min(0).max(10000),

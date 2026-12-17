@@ -29,6 +29,8 @@ model Product {
   status         String      @default("ACTIVE")
   lowStockThreshold Int      @default(3)
   showOnWebsite  Boolean     @default(true)
+  descriptionAm  String?
+  descriptionOm  String?
   categoryId     Int
   category       Category    @relation(fields: [categoryId], references: [id])
   orderItems     OrderItem[]
@@ -113,6 +115,10 @@ model ContentItem {
   image     String?
   extra     String?
   link      String?
+  titleAm   String?
+  titleOm   String?
+  bodyAm    String?
+  bodyOm    String?
   sortOrder Int      @default(0)
   visible   Boolean  @default(true)
   createdAt DateTime @default(now())

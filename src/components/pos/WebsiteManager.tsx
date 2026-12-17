@@ -5,8 +5,11 @@ import { ArrowDown, ArrowUp, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { api, etb, type StaffProduct } from "@/lib/client";
 import { SECTIONS, type ItemDef, type SectionDef } from "@/lib/site-config";
 
-type Item = { id: number; section: string; title: string; body: string | null; image: string | null; extra: string | null; visible: boolean };
-const GROUPS = ["General", "Home page", "About page", "Contact page", "Products"] as const;
+type Item = { id: number; section: string; title: string; body: string | null; image: string | null; extra: string | null; visible: boolean; titleAm: string | null; titleOm: string | null; bodyAm: string | null; bodyOm: string | null };
+type EL = "en" | "am" | "om";
+const EDIT_LANGS: { code: EL; label: string }[] = [{ code: "en", label: "English" }, { code: "am", label: "አማርኛ Amharic" }, { code: "om", label: "Afaan Oromoo" }];
+const suffix = (l: EL) => (l === "en" ? "" : `.${l}`);
+const GROUPS = ["General", "Home page", "About page", "Catalog page", "Contact page", "Products"] as const;
 type Group = (typeof GROUPS)[number];
 
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -22,6 +25,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 
 export default function WebsiteManager() {
   const [group, setGroup] = useState<Group>("General");
+  const [el, setEl] = useState<EL>("en");
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [items, setItems] = useState<Item[]>([]);
   const [products, setProducts] = useState<StaffProduct[]>([]);
@@ -59,6 +63,15 @@ export default function WebsiteManager() {
         ))}
       </div>
 
+      {group !== "Products" && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <span className="pos-label">Editing language</span>
+          <div role="group" aria-label="Editing language" className="flex flex-wrap gap-2">
+            {EDIT_LANGS.map((l) => (<button key={l.code} aria-pressed={el === l.code} onClick={() => setEl(l.code)} className="chip chip-dark pos-focus">{l.label}</button>))}
+          </div>
+        </div>
+      )}
+
       <p role="status" aria-live="polite" className={`mt-4 min-h-[1.25rem] text-sm ${toast ? (toast.ok ? "text-[#ecd9a8]" : "text-[#e7b4a6]") : ""}`}>{toast?.text}</p>
 
       {loading ? <p className="py-16 text-center font-light text-[#f6efe3]/50">Loading…</p>
@@ -67,7 +80,7 @@ export default function WebsiteManager() {
       : (
         <div className="space-y-5">
           {SECTIONS.filter((s) => s.group === group).map((sec) => (
-            <SectionCard key={sec.id} sec={sec} settings={settings} items={items.filter((i) => sec.items && i.section === sec.items.section)} saveSettings={saveSettings} run={run} />
+            <SectionCard key={`${sec.id}-${el}`} el={el} sec={sec} settings={settings} items={items.filter((i) => sec.items && i.section === sec.items.section)} saveSettings={saveSettings} run={run} />
           ))}
         </div>
       )}
@@ -75,12 +88,13 @@ export default function WebsiteManager() {
   );
 }
 
-function SectionCard({ sec, settings, items, saveSettings, run }: {
-  sec: SectionDef; settings: Record<string, string>; items: Item[];
+function SectionCard({ el, sec, settings, items, saveSettings, run }: {
+  el: EL; sec: SectionDef; settings: Record<string, string>; items: Item[];
   saveSettings: (v: Record<string, string>, msg?: string) => Promise<boolean>; run: (fn: () => Promise<unknown>, ok: string) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
-  const val = (k: string) => draft[k] ?? settings[k] ?? "";
+  const val = (k: string) => draft[k + suffix(el)] ?? settings[k + suffix(el)] ?? "";
+  const missing = (k: string) => el !== "en" && !(settings[k + suffix(el)] ?? "").trim() && !!settings[k];
   const dirty = Object.keys(draft).length > 0;
   const on = sec.showKey ? settings[sec.showKey] !== "0" : true;
 
@@ -97,8 +111,9 @@ function SectionCard({ sec, settings, items, saveSettings, run }: {
             <div key={f.key} className={f.multiline ? "sm:col-span-2" : ""}>
               <label htmlFor={f.key} className="pos-label">{f.label}</label>
               {f.multiline
-                ? <textarea id={f.key} rows={3} value={val(f.key)} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })} className="pos-input mt-1" />
-                : <input id={f.key} value={val(f.key)} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })} className="pos-input mt-1" />}
+                ? <textarea id={f.key} rows={3} value={val(f.key)} onChange={(e) => setDraft({ ...draft, [f.key + suffix(el)]: e.target.value })} className="pos-input mt-1" />
+                : <input id={f.key} value={val(f.key)} onChange={(e) => setDraft({ ...draft, [f.key + suffix(el)]: e.target.value })} className="pos-input mt-1" />}
+              {missing(f.key) && <p className="mt-1 text-xs font-light text-[#c9a66b]">No translation yet: visitors see the English text.</p>}
               {f.hint && <p className="mt-1 text-xs font-light text-[#f6efe3]/40">{f.hint}</p>}
             </div>
           ))}
@@ -106,49 +121,60 @@ function SectionCard({ sec, settings, items, saveSettings, run }: {
         </form>
       )}
 
-      {sec.items && <ItemList def={sec.items} items={items} run={run} />}
+      {sec.items && <ItemList el={el} def={sec.items} items={items} run={run} />}
     </section>
   );
 }
 
-function ItemList({ def, items, run }: { def: ItemDef; items: Item[]; run: (fn: () => Promise<unknown>, ok: string) => Promise<boolean> }) {
+function ItemList({ el, def, items, run }: { el: EL; def: ItemDef; items: Item[]; run: (fn: () => Promise<unknown>, ok: string) => Promise<boolean> }) {
   const [adding, setAdding] = useState(false);
   return (
     <div className="mt-6 border-t border-white/10 pt-4">
       <ul className="space-y-3">
         {items.length === 0 && <li className="py-3 text-sm font-light text-[#f6efe3]/45">Nothing here yet.</li>}
-        {items.map((it, i) => <ItemRow key={`${it.id}-${it.title}-${it.body}-${it.image}-${it.extra}`} def={def} it={it} first={i === 0} last={i === items.length - 1} run={run} />)}
+        {items.map((it, i) => <ItemRow key={`${it.id}-${it.title}-${it.body}-${it.image}-${it.extra}-${it.titleAm}-${it.bodyAm}-${it.titleOm}-${it.bodyOm}-${el}`} el={el} def={def} it={it} first={i === 0} last={i === items.length - 1} run={run} />)}
       </ul>
-      {adding ? <ItemForm def={def} onCancel={() => setAdding(false)} onSave={async (v) => { if (await run(() => api("/api/website/items", { method: "POST", json: { section: def.section, ...v } }), "Added.")) setAdding(false); }} />
-        : <button onClick={() => setAdding(true)} className="pos-btn mt-4"><Plus size={14} /> Add {def.noun}</button>}
+      {adding ? <ItemForm el={el} def={def} onCancel={() => setAdding(false)} onSave={async (v) => { if (await run(() => api("/api/website/items", { method: "POST", json: { section: def.section, ...v } }), "Added.")) setAdding(false); }} />
+        : el === "en" ? <button onClick={() => setAdding(true)} className="pos-btn mt-4"><Plus size={14} /> Add {def.noun}</button> : <p className="mt-4 text-xs font-light text-[#f6efe3]/45">Switch to English to add new items, then translate them here.</p>}
     </div>
   );
 }
 
 type Vals = { title: string; body: string; image: string; extra: string };
-function ItemForm({ def, init, onSave, onCancel }: { def: ItemDef; init?: Vals; onSave: (v: Vals) => Promise<void>; onCancel: () => void }) {
+function ItemForm({ el, def, init, onSave, onCancel }: { el: EL; def: ItemDef; init?: Vals; onSave: (v: Vals) => Promise<void>; onCancel: () => void }) {
   const [v, setV] = useState<Vals>(init ?? { title: "", body: "", image: "", extra: "" });
   const [busy, setBusy] = useState(false);
+  const en = el === "en";
   return (
     <form className="mt-3 grid gap-3 border border-[#c9a66b]/25 p-4" onSubmit={async (e) => { e.preventDefault(); setBusy(true); await onSave(v); setBusy(false); }}>
-      <div><label className="pos-label">{def.titleLabel}</label><input required value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} className="pos-input mt-1" /></div>
-      {def.bodyLabel && <div><label className="pos-label">{def.bodyLabel}</label><textarea rows={3} value={v.body} onChange={(e) => setV({ ...v, body: e.target.value })} className="pos-input mt-1" /></div>}
-      {def.imageLabel && <div><label className="pos-label">{def.imageLabel}</label><input inputMode="url" placeholder="https://" value={v.image} onChange={(e) => setV({ ...v, image: e.target.value })} className="pos-input mt-1" /></div>}
-      {def.extraLabel && <div><label className="pos-label">{def.extraLabel}</label><input value={v.extra} onChange={(e) => setV({ ...v, extra: e.target.value })} className="pos-input mt-1" />{def.extraHint && <p className="mt-1 text-xs font-light text-[#f6efe3]/40">{def.extraHint}</p>}</div>}
+      <div><label className="pos-label">{def.titleLabel}{en ? "" : ` (${el === "am" ? "Amharic" : "Oromo"})`}</label><input required={en} value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} className="pos-input mt-1" /></div>
+      {def.bodyLabel && <div><label className="pos-label">{def.bodyLabel}{en ? "" : ` (${el === "am" ? "Amharic" : "Oromo"})`}</label><textarea rows={3} value={v.body} onChange={(e) => setV({ ...v, body: e.target.value })} className="pos-input mt-1" /></div>}
+      {en && def.imageLabel && <div><label className="pos-label">{def.imageLabel}</label><input inputMode="url" placeholder="https://" value={v.image} onChange={(e) => setV({ ...v, image: e.target.value })} className="pos-input mt-1" /></div>}
+      {en && def.extraLabel && <div><label className="pos-label">{def.extraLabel}</label><input value={v.extra} onChange={(e) => setV({ ...v, extra: e.target.value })} className="pos-input mt-1" />{def.extraHint && <p className="mt-1 text-xs font-light text-[#f6efe3]/40">{def.extraHint}</p>}</div>}
       <div className="flex gap-3"><button disabled={busy} className="pos-btn pos-btn-gold flex-1 sm:flex-none">{busy ? "Saving…" : "Save"}</button><button type="button" onClick={onCancel} className="pos-btn flex-1 sm:flex-none">Cancel</button></div>
     </form>
   );
 }
 
-function ItemRow({ def, it, first, last, run }: { def: ItemDef; it: Item; first: boolean; last: boolean; run: (fn: () => Promise<unknown>, ok: string) => Promise<boolean> }) {
+function ItemRow({ el, def, it, first, last, run }: { el: EL; def: ItemDef; it: Item; first: boolean; last: boolean; run: (fn: () => Promise<unknown>, ok: string) => Promise<boolean> }) {
   const [editing, setEditing] = useState(false);
   const patch = (json: object, ok: string) => run(() => api(`/api/website/items/${it.id}`, { method: "PATCH", json }), ok);
+  const shownTitle = el === "am" ? it.titleAm : el === "om" ? it.titleOm : it.title;
+  const shownBody = el === "am" ? it.bodyAm : el === "om" ? it.bodyOm : it.body;
+  const init: Vals = el === "en"
+    ? { title: it.title, body: it.body ?? "", image: it.image ?? "", extra: it.extra ?? "" }
+    : { title: (el === "am" ? it.titleAm : it.titleOm) ?? "", body: (el === "am" ? it.bodyAm : it.bodyOm) ?? "", image: "", extra: "" };
+  const save = async (v: Vals) => {
+    const json = el === "en" ? { title: v.title, body: v.body || null, image: v.image || null, extra: v.extra || null }
+      : el === "am" ? { titleAm: v.title || null, bodyAm: v.body || null } : { titleOm: v.title || null, bodyOm: v.body || null };
+    if (await patch(json, "Saved.")) setEditing(false);
+  };
   return (
     <li className={`border border-white/10 p-3 ${it.visible ? "" : "opacity-60"}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="font-light">{it.title}</p>
-          {it.body && <p className="mt-1 line-clamp-2 text-xs font-light text-[#f6efe3]/50">{it.body}</p>}
+          <p className="font-light">{shownTitle || it.title}{!shownTitle && el !== "en" && <span className="ml-2 text-xs text-[#c9a66b]">no translation yet</span>}</p>
+          {(shownBody || it.body) && <p className="mt-1 line-clamp-2 text-xs font-light text-[#f6efe3]/50">{shownBody || it.body}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-1">
           <Switch on={it.visible} label={`Show ${it.title}`} onChange={(v) => patch({ visible: v }, v ? "Shown." : "Hidden.")} />
@@ -158,7 +184,7 @@ function ItemRow({ def, it, first, last, run }: { def: ItemDef; it: Item; first:
           <button aria-label={`Delete ${it.title}`} onClick={() => { if (window.confirm(`Delete “${it.title}”? You can also just hide it.`)) run(() => api(`/api/website/items/${it.id}`, { method: "DELETE" }), "Deleted."); }} className="pos-btn pos-btn-danger !px-3"><Trash2 size={14} /></button>
         </div>
       </div>
-      {editing && <ItemForm def={def} init={{ title: it.title, body: it.body ?? "", image: it.image ?? "", extra: it.extra ?? "" }} onCancel={() => setEditing(false)} onSave={async (v) => { if (await patch({ title: v.title, body: v.body || null, image: v.image || null, extra: v.extra || null }, "Saved.")) setEditing(false); }} />}
+      {editing && <ItemForm el={el} def={def} init={init} onCancel={() => setEditing(false)} onSave={save} />}
     </li>
   );
 }

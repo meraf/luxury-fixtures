@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { fail, parse } from "@/lib/http";
-import { SETTING_KEYS } from "@/lib/site-config";
+import { isSettingKey } from "@/lib/site-config";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export async function PUT(req: Request) {
   if ("error" in p) return p.error;
   const entries = Object.entries(p.data.values);
   if (entries.length === 0) return fail("Nothing to save.");
-  const bad = entries.find(([k]) => !SETTING_KEYS.has(k));
+  const bad = entries.find(([k]) => !isSettingKey(k));
   if (bad) return fail(`Unknown setting: ${bad[0]}`);
   await prisma.$transaction(
     entries.map(([key, value]) => prisma.siteSetting.upsert({ where: { key }, update: { value: value.trim() }, create: { key, value: value.trim() } })),

@@ -22,6 +22,10 @@ const Create = z.object({
   body: optional,
   image: z.string().trim().max(500).nullish().transform((v) => (v ? v : null)).refine((v) => v === null || v.startsWith("https://"), "Photo link must start with https://"),
   extra: optional,
+  titleAm: optional,
+  titleOm: optional,
+  bodyAm: optional,
+  bodyOm: optional,
 });
 
 export async function POST(req: Request) {

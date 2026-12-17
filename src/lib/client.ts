@@ -24,6 +24,8 @@ export type StaffProduct = {
   sku: string;
   name: string;
   description: string | null;
+  descriptionAm: string | null;
+  descriptionOm: string | null;
   image: string;
   status: string;
   sellingPrice: number;

@@ -13,6 +13,10 @@ const Patch = z
     body: z.string().trim().max(2000).nullable(),
     image: z.string().trim().max(500).nullable().refine((v) => v === null || v === "" || v.startsWith("https://"), "Photo link must start with https://"),
     extra: z.string().trim().max(500).nullable(),
+    titleAm: z.string().trim().max(200).nullable(),
+    titleOm: z.string().trim().max(200).nullable(),
+    bodyAm: z.string().trim().max(2000).nullable(),
+    bodyOm: z.string().trim().max(2000).nullable(),
     visible: z.boolean(),
     move: z.enum(["up", "down"]),
   })

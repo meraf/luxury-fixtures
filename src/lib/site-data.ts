@@ -13,13 +13,13 @@ export async function getSiteData(): Promise<SiteData> {
       prisma.product.findMany({
         where: { status: "ACTIVE", showOnWebsite: true },
         orderBy: { id: "desc" },
-        select: { id: true, name: true, description: true, image: true, sellingPrice: true, shopStock: true, warehouseStock: true, category: { select: { name: true } } },
+        select: { id: true, name: true, description: true, descriptionAm: true, descriptionOm: true, image: true, sellingPrice: true, shopStock: true, warehouseStock: true, category: { select: { name: true } } },
       }),
     ]);
     const grouped: Record<string, PublicItem[]> = {};
-    for (const i of items) (grouped[i.section] ??= []).push({ id: i.id, title: i.title, body: i.body, image: i.image, extra: i.extra, link: i.link });
+    for (const i of items) (grouped[i.section] ??= []).push({ id: i.id, title: i.title, body: i.body, image: i.image, extra: i.extra, link: i.link, titleAm: i.titleAm, titleOm: i.titleOm, bodyAm: i.bodyAm, bodyOm: i.bodyOm });
     const pub = products.map((p) => ({
-      id: p.id, name: p.name, desc: p.description ?? "", image: p.image, price: Number(p.sellingPrice),
+      id: p.id, name: p.name, desc: p.description ?? "", descAm: p.descriptionAm, descOm: p.descriptionOm, image: p.image, price: Number(p.sellingPrice),
       available: p.shopStock + p.warehouseStock > 0, category: p.category.name,
     }));
     return {

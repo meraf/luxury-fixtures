@@ -158,22 +158,37 @@ function QtyModal({ title, cta, max, hint, onClose, onSubmit }: { title: string;
 function EditProduct({ p, onClose, onSaved }: { p: StaffProduct; onClose: () => void; onSaved: () => void }) {
   const [price, setPrice] = useState(String(p.sellingPrice)); const [cost, setCost] = useState(String(p.costPrice ?? ""));
   const [thr, setThr] = useState(String(p.lowStockThreshold)); const [name, setName] = useState(p.name);
-  const [archived, setArchived] = useState(p.status !== "ACTIVE"); const [web, setWeb] = useState(p.showOnWebsite); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
+  const [archived, setArchived] = useState(p.status !== "ACTIVE"); const [web, setWeb] = useState(p.showOnWebsite);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [dEn, setDEn] = useState(p.description ?? ""); const [dAm, setDAm] = useState(p.descriptionAm ?? ""); const [dOm, setDOm] = useState(p.descriptionOm ?? ""); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
   return (
     <Modal title="Edit product" onClose={onClose}>
       <form className="mt-6 space-y-5" onSubmit={async (e) => {
         e.preventDefault(); setBusy(true); setErr("");
         try {
-          await api(`/api/products/${p.id}`, { method: "PATCH", json: { name, sellingPrice: Number(price), ...(cost !== "" ? { costPrice: Number(cost) } : {}), lowStockThreshold: Number(thr), status: archived ? "ARCHIVED" : "ACTIVE", showOnWebsite: web } });
+          const image = photo ? await uploadImage(photo) : undefined;
+          await api(`/api/products/${p.id}`, { method: "PATCH", json: { ...(image ? { image } : {}), name, sellingPrice: Number(price), ...(cost !== "" ? { costPrice: Number(cost) } : {}), lowStockThreshold: Number(thr), status: archived ? "ARCHIVED" : "ACTIVE", showOnWebsite: web, description: dEn || null, descriptionAm: dAm || null, descriptionOm: dOm || null } });
           onSaved();
         } catch (x) { setErr((x as Error).message); setBusy(false); }
       }}>
+        <div>
+          <span className="pos-label">Photo</span>
+          <label className="pos-focus mt-1 flex cursor-pointer items-center gap-4 border border-dashed border-[#c9a66b]/50 p-3 text-sm font-light text-[#ecd9a8] focus-within:outline focus-within:outline-2 focus-within:outline-[#c9a66b]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {(photo || p.image) && <img src={photo ? URL.createObjectURL(photo) : p.image} alt="" className="h-16 w-16 shrink-0 object-cover" />}
+            <span><ImagePlus size={16} className="mr-2 inline" />{photo ? photo.name : "Replace photo"}</span>
+            <input type="file" accept="image/*" className="sr-only" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+          </label>
+        </div>
         <div><label htmlFor="en" className="pos-label">Name</label><input id="en" value={name} onChange={(e) => setName(e.target.value)} className="pos-input mt-1" /></div>
         <div className="grid grid-cols-2 gap-4">
           <div><label htmlFor="ep" className="pos-label">Selling price (ETB)</label><input id="ep" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} className="pos-input mt-1" /></div>
           <div><label htmlFor="ec" className="pos-label">Cost price (ETB)</label><input id="ec" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} className="pos-input mt-1" /></div>
         </div>
         <div><label htmlFor="et" className="pos-label">Low-stock alert at or below</label><input id="et" inputMode="numeric" value={thr} onChange={(e) => setThr(e.target.value.replace(/\D/g, ""))} className="pos-input mt-1" /></div>
+        <div><label htmlFor="ed1" className="pos-label">Website description (English)</label><textarea id="ed1" rows={3} value={dEn} onChange={(e) => setDEn(e.target.value)} className="pos-input mt-1" /></div>
+        <div><label htmlFor="ed2" className="pos-label">Website description (አማርኛ Amharic)</label><textarea id="ed2" rows={3} value={dAm} onChange={(e) => setDAm(e.target.value)} className="pos-input mt-1" /></div>
+        <div><label htmlFor="ed3" className="pos-label">Website description (Afaan Oromoo)</label><textarea id="ed3" rows={3} value={dOm} onChange={(e) => setDOm(e.target.value)} className="pos-input mt-1" /></div>
         <label className="flex items-center gap-3 text-sm font-light"><input type="checkbox" checked={web} onChange={(e) => setWeb(e.target.checked)} className="h-5 w-5 accent-[#c9a66b]" /> Show on the website</label>
         <label className="flex items-center gap-3 text-sm font-light"><input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} className="h-5 w-5 accent-[#c9a66b]" /> Archive (hide from the shop and the website)</label>
         {err && <p role="alert" className="text-sm text-[#e7b4a6]">{err}</p>}

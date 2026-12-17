@@ -13,7 +13,7 @@ export type ItemDef = {
 };
 export type SectionDef = {
   id: string;
-  group: "General" | "Home page" | "About page" | "Contact page";
+  group: "General" | "Home page" | "About page" | "Catalog page" | "Contact page";
   label: string;
   showKey?: string; // setting holding "1" or "0"
   fields: FieldDef[];
@@ -95,16 +95,22 @@ export const SECTIONS: SectionDef[] = [
     items: { section: "step", noun: "step", titleLabel: "Step name", bodyLabel: "Description" },
   },
   {
+    id: "catalogpage", group: "Catalog page", label: "Catalog heading",
+    fields: [{ key: "catalog.title", label: "Heading" }, { key: "catalog.accent", label: "Heading (italic part)" }, { key: "catalog.intro", label: "Intro text", multiline: true }],
+  },
+  {
     id: "contactpage", group: "Contact page", label: "Top banner and form", showKey: "show.contactForm",
     fields: [{ key: "contactpage.title", label: "Headline" }, { key: "contactpage.accent", label: "Headline (gold italic part)" }, { key: "contactpage.intro", label: "Intro text", multiline: true }],
   },
 ];
 
 export const SETTING_KEYS = new Set(SECTIONS.flatMap((s) => [...s.fields.map((f) => f.key), ...(s.showKey ? [s.showKey] : [])]));
+/** Accepts a known setting, or a known setting with an ".am" / ".om" suffix (the translated text). */
+export const isSettingKey = (k: string) => SETTING_KEYS.has(k) || ((k.endsWith(".am") || k.endsWith(".om")) && SETTING_KEYS.has(k.slice(0, -3)) && !k.startsWith("show."));
 export const ITEM_SECTIONS = new Set(SECTIONS.flatMap((s) => (s.items ? [s.items.section] : [])));
 
-export type PublicItem = { id: number; title: string; body: string | null; image: string | null; extra: string | null; link: string | null };
-export type PublicProduct = { id: number; name: string; desc: string; image: string; price: number; available: boolean; category: string };
+export type PublicItem = { id: number; title: string; body: string | null; image: string | null; extra: string | null; link: string | null; titleAm: string | null; titleOm: string | null; bodyAm: string | null; bodyOm: string | null };
+export type PublicProduct = { id: number; name: string; desc: string; descAm: string | null; descOm: string | null; image: string; price: number; available: boolean; category: string };
 export type SiteData = {
   s: Record<string, string>;
   items: Record<string, PublicItem[]>;

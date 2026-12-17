@@ -1,5 +1,5 @@
-.f-display{font-family:var(--font-display),"Cormorant Garamond",Georgia,serif}
-.f-body{font-family:var(--font-body),"Helvetica Neue",Arial,sans-serif}
+.f-display{font-family:var(--font-display),var(--font-display-et),"Cormorant Garamond",Georgia,serif}
+.f-body{font-family:var(--font-body),var(--font-body-et),"Helvetica Neue",Arial,sans-serif}
 @keyframes lf-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes lf-fade{from{opacity:0}to{opacity:1}}
 @keyframes lf-sway{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg)}}
@@ -41,3 +41,11 @@ html{-webkit-text-size-adjust:100%}
   .lf-dimmer::-moz-range-thumb{width:34px;height:34px}
 }
 .lf-dimmer{touch-action:pan-y;padding:14px 0;background-clip:content-box}
+
+/* ---------- Amharic (Ethiopic script) ---------- */
+/* Ethiopic has no italic, and its glyphs are taller, so avoid faux-italics and give headings more room. */
+html[lang="am"] .italic,html[lang="am"] .gold-text{font-style:normal}
+html[lang="am"] .f-display{font-weight:500;letter-spacing:0;line-height:1.22!important}
+html[lang="am"] .f-body{line-height:1.8}
+html[lang="am"] .chip,html[lang="am"] .btn{letter-spacing:.04em;text-transform:none}
+html[lang="am"] .chip,html[lang="am"] .btn{font-size:.82rem}

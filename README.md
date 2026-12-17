@@ -11,6 +11,9 @@ Public showroom site plus staff POS/admin. Next.js 16, React 19, Tailwind 4, Pri
 ## Website content
 Everything the public site shows is read from the database (`SiteSetting`, `ContentItem` and products marked `showOnWebsite`). Staff edit it at `/pos/website`: change any heading or text, switch sections, items and products on or off, reorder items. Pages refresh within a minute (or at once after a save). What can be edited is described in `src/lib/site-config.ts`.
 
+## Languages
+The site is available in English (default), Amharic and Afaan Oromoo, chosen from the selector at the top of every page and remembered on the visitor's device. Fixed interface text is in `src/lib/i18n.ts`. Editable content has three versions: use the "Editing language" switch on the Website screen, and the three description fields when editing a product. Anything without a translation falls back to English.
+
 ## Security model
 - Passwords are bcrypt hashed. Existing plain-text passwords are upgraded automatically at the user's next login.
 - Sessions are signed (HS256) httpOnly cookies. `/pos/*` is gated by `src/proxy.ts`; every admin API route re-checks the role.
